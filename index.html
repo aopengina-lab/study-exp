@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>勉強時間EXP</title>
+  <meta name="theme-color" content="#0f1218" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="勉強EXP" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link id="appleIconLink" rel="apple-touch-icon" href="" />
+  <link id="manifestLink" rel="manifest" href="" />
+  <style>
+    :root {
+      --bg: #0f1218;
+      --panel: #171c26;
+      --border: #2c3548;
+      --text: #eef2f7;
+      --muted: #9aa6bd;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --gold: #facc15;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+    }
+    .app {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card {
+      background: var(--panel);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .title { font-size: 16px; font-weight: 700; }
+    .badge {
+      font-size: 12px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: #1f293b;
+      border: 1px solid var(--border);
+      color: var(--gold);
+    }
+    .muted { color: var(--muted); font-size: 12px; }
+    .bar-wrap {
+      margin-top: 8px;
+      background: #0b0e13;
+      border: 1px solid var(--border);
+      height: 14px;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--ok));
+      transition: width 0.25s ease;
+    }
+    .stage {
+      margin-top: 10px;
+      background: #0b0e13;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      text-align: center;
+    }
+    canvas.sprite {
+      image-rendering: pixelated;
+      width: 160px;
+      height: 160px;
+      display: block;
+      margin: 0 auto 8px;
+    }
+    .timer-num {
+      font-size: 36px;
+      font-weight: 700;
+      text-align: center;
+      letter-spacing: 2px;
+      margin: 6px 0 10px;
+    }
+    .btn-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    button {
+      background: #222b3d;
+      color: var(--text);
+      border: 1px solid #3a4761;
+      border-radius: 8px;
+      padding: 10px 8px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:hover:not(:disabled) { border-color: var(--accent); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .primary { background: #0284c7; border-color: #38bdf8; }
+    .gold-btn { background: #854d0e; border-color: var(--gold); color: #fef08a; }
+    input[type="text"] {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0b0e13;
+      color: var(--text);
+      font-family: inherit;
+      margin-bottom: 8px;
+    }
+    .gear-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+      font-size: 12px;
+    }
+    .gear-item {
+      background: #0b0e13;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 8px;
+    }
+    .log-item {
+      font-size: 12px;
+      padding: 6px 0;
+      border-bottom: 1px solid #222a3a;
+    }
+    .log-item:last-child { border-bottom: none; }
+    .status-msg {
+      min-height: 18px;
+      font-size: 12px;
+      color: var(--ok);
+      margin-top: 6px;
+    }
+    .share-box {
+      display: none;
+      margin-top: 10px;
+      padding: 10px;
+      background: #0b0e13;
+      border: 1px dashed var(--gold);
+      border-radius: 8px;
+      font-size: 12px;
+      white-space: pre-line;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="card">
+      <div class="row">
+        <div class="title">勉強時間EXP</div>
+        <div class="badge" id="streakBadge">🔥 0日連続</div>
+      </div>
+      <div class="row" style="margin-top:6px;">
+        <div id="lvTitle" style="font-weight:700;">Lv.1 見習いノート兵</div>
+        <div class="muted" id="expText">0 / 100 EXP (累計0)</div>
+      </div>
+      <div class="bar-wrap"><div class="bar" id="expBar"></div></div>
+
+      <div class="stage">
+        <canvas id="sprite" class="sprite" width="16" height="16"></canvas>
+        <div id="gearSummary" class="muted">装備：なし</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="row">
+        <span class="muted">集中タイマー</span>
+        <span class="muted" id="questCount">本日のクエスト: 0 / 3</span>
+      </div>
+      <div class="timer-num" id="timerDisplay">25:00</div>
+      <div class="btn-row">
+        <button onclick="setMinutes(15)">15分</button>
+        <button onclick="setMinutes(25)">25分</button>
+        <button onclick="setMinutes(45)">45分</button>
+      </div>
+      <div class="btn-row" style="grid-template-columns: 1fr 1fr;">
+        <button class="primary" id="toggleBtn" onclick="toggleTimer()">スタート</button>
+        <button onclick="resetTimer()">リセット</button>
+      </div>
+
+      <input type="text" id="memoInput" placeholder="1行メモ（例：数学 平方根 10問）" maxlength="60" />
+      <button class="primary" style="width:100%;" onclick="completeSession()">完了してEXP獲得</button>
+      <div class="status-msg" id="statusMsg"></div>
+    </section>
+
+    <section class="card">
+      <div class="row">
+        <span style="font-weight:700;">1日1回 無料装備ガチャ</span>
+        <button class="gold-btn" id="gachaBtn" onclick="pullGacha()">引く</button>
+      </div>
+      <div class="muted" style="margin-top:4px;">※ダブリは自動強化（Lv下がりなし）</div>
+      <div class="gear-list" id="gearList"></div>
+    </section>
+
+    <section class="card">
+      <div class="row">
+        <button style="width:100%;" onclick="toggleShare()">スクショ用ステータスカード</button>
+        <button onclick="toggleLogs()">履歴</button>
+      </div>
+      <div class="share-box" id="shareBox"></div>
+      <div id="logBox" style="display:none; margin-top:8px;"></div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "study_exp_rpg_v1";
+    const GEAR_POOL = [
+      "鉛筆", "蛍光ペン", "砂時計", "参考書", "ノイズキャンセラー", "デスクライト"
+    ];
+
+    const defaultState = () => ({
+      totalExp: 0,
+      streak: 0,
+      lastStudyDate: null,
+      dailyQuests: 0,
+      lastGachaDate: null,
+      gear: {},
+      logs: []
+    });
+
+    let state = loadState();
+    let selectedMinutes = 25;
+    let remainingSec = 25 * 60;
+    let intervalId = null;
+
+    function createIconDataUrl(size) {
+      const c = document.createElement("canvas");
+      c.width = size;
+      c.height = size;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#0f1218";
+      ctx.fillRect(0, 0, size, size);
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = Math.max(2, Math.round(size * 0.04));
+      ctx.strokeRect(size * 0.1, size * 0.1, size * 0.8, size * 0.8);
+      ctx.fillStyle = "#facc15";
+      ctx.font = `bold ${Math.round(size * 0.28)}px monospace`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("EXP", size / 2, size / 2 + size * 0.03);
+      return c.toDataURL("image/png");
+    }
+
+    function setupPwa() {
+      const icon192 = createIconDataUrl(192);
+      const icon512 = createIconDataUrl(512);
+      document.getElementById("appleIconLink").href = icon192;
+
+      const basePath = location.pathname.endsWith("/")
+        ? location.pathname
+        : location.pathname.replace(/[^/]+$/, "");
+      const manifest = {
+        name: "勉強時間EXP",
+        short_name: "勉強EXP",
+        start_url: basePath || "./",
+        scope: basePath || "./",
+        display: "standalone",
+        background_color: "#0f1218",
+        theme_color: "#0f1218",
+        icons: [
+          { src: icon192, sizes: "192x192", type: "image/png" },
+          { src: icon512, sizes: "512x512", type: "image/png" }
+        ]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+      document.getElementById("manifestLink").href = URL.createObjectURL(blob);
+    }
+
+    function todayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function loadState() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (!raw) return defaultState();
+        const base = { ...defaultState(), ...raw };
+        if (base.lastStudyDate !== todayStr()) {
+          base.dailyQuests = 0;
+        }
+        return base;
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function calcLevelInfo(totalExp) {
+      let lv = 1;
+      let spent = 0;
+      while (true) {
+        const need = 100 + (lv - 1) * 40;
+        if (totalExp < spent + need) {
+          return { lv, current: totalExp - spent, need, totalExp };
+        }
+        spent += need;
+        lv++;
+      }
+    }
+
+    function getTitle(lv) {
+      if (lv <= 2) return "見習いノート兵";
+      if (lv <= 4) return "集中スプリンター";
+      if (lv <= 7) return "ロジック建築士";
+      if (lv <= 9) return "複利の設計者";
+      return "マスター";
+    }
+
+    function getMultiplier(streak) {
+      return 1 + Math.min(streak, 7) * 0.05;
+    }
+
+    function setMinutes(min) {
+      if (intervalId) return;
+      selectedMinutes = min;
+      remainingSec = min * 60;
+      renderTimer();
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById("toggleBtn");
+      if (intervalId) {
+        clearInterval(intervalId);
+        intervalId = null;
+        btn.textContent = "スタート";
+        return;
+      }
+      btn.textContent = "一時停止";
+      intervalId = setInterval(() => {
+        if (remainingSec > 0) {
+          remainingSec--;
+          renderTimer();
+        } else {
+          clearInterval(intervalId);
+          intervalId = null;
+          btn.textContent = "スタート";
+          setStatus("タイマー終了！1行メモを書いて完了しよう。");
+        }
+      }, 1000);
+    }
+
+    function resetTimer() {
+      if (intervalId) {
+        clearInterval(intervalId);
+        intervalId = null;
+        document.getElementById("toggleBtn").textContent = "スタート";
+      }
+      remainingSec = selectedMinutes * 60;
+      renderTimer();
+    }
+
+    function renderTimer() {
+      const m = String(Math.floor(remainingSec / 60)).padStart(2, "0");
+      const s = String(remainingSec % 60).padStart(2, "0");
+      document.getElementById("timerDisplay").textContent = `${m}:${s}`;
+    }
+
+    function completeSession() {
+      const memo = document.getElementById("memoInput").value.trim();
+      const elapsedMin = Math.max(1, Math.round((selectedMinutes * 60 - remainingSec) / 60) || selectedMinutes);
+      const today = todayStr();
+
+      if (state.lastStudyDate !== today) {
+        const yesterday = new Date(Date.now() - 86400000);
+        const yStr = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, "0")}-${String(yesterday.getDate()).padStart(2, "0")}`;
+        state.streak = state.lastStudyDate === yStr ? state.streak + 1 : 1;
+        state.lastStudyDate = today;
+        state.dailyQuests = 0;
+      }
+
+      const baseExp = elapsedMin * 2;
+      const bonusEligible = state.dailyQuests < 3 && memo.length > 0;
+      const bonusExp = bonusEligible ? 20 : 0;
+      if (state.dailyQuests < 3) state.dailyQuests++;
+
+      const gained = Math.round((baseExp + bonusExp) * getMultiplier(state.streak));
+      state.totalExp += gained;
+
+      state.logs.unshift({
+        date: today,
+        min: elapsedMin,
+        memo: memo || "(メモなし)",
+        gained
+      });
+      state.logs = state.logs.slice(0, 20);
+
+      document.getElementById("memoInput").value = "";
+      resetTimer();
+      saveState();
+      renderAll();
+
+      if (!memo) {
+        setStatus(`+${gained} EXP獲得（1行メモを入れるとボーナス+20対象）`);
+      } else {
+        setStatus(`+${gained} EXP獲得！`);
+      }
+    }
+
+    function pullGacha() {
+      const today = todayStr();
+      if (state.lastGachaDate === today) {
+        setStatus("本日の無料ガチャは使用済みだ。");
+        return;
+      }
+      const item = GEAR_POOL[Math.floor(Math.random() * GEAR_POOL.length)];
+      state.gear[item] = (state.gear[item] || 0) + 1;
+      state.lastGachaDate = today;
+      saveState();
+      renderAll();
+      setStatus(`ガチャ結果：「${item}」Lv.${state.gear[item]}！`);
+    }
+
+    function drawSprite(lv, gearCount) {
+      const canvas = document.getElementById("sprite");
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, 16, 16);
+
+      const bodyColor = lv >= 8 ? "#38bdf8" : lv >= 4 ? "#22c55e" : "#94a3b8";
+      const hatColor = lv >= 10 ? "#facc15" : lv >= 5 ? "#a855f7" : "#475569";
+
+      for (let x = 5; x <= 10; x++) { ctx.fillStyle = hatColor; ctx.fillRect(x, 2, 1, 2); }
+      ctx.fillStyle = "#fde68a";
+      ctx.fillRect(5, 4, 6, 4);
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(6, 5, 1, 1);
+      ctx.fillRect(9, 5, 1, 1);
+
+      ctx.fillStyle = bodyColor;
+      ctx.fillRect(4, 8, 8, 5);
+
+      if (gearCount >= 3) {
+        ctx.fillStyle = "#facc15";
+        ctx.fillRect(2, 6, 1, 6);
+        ctx.fillRect(13, 6, 1, 6);
+      }
+    }
+
+    function renderAll() {
+      const info = calcLevelInfo(state.totalExp);
+      document.getElementById("streakBadge").textContent = `🔥 ${state.streak}日連続`;
+      document.getElementById("lvTitle").textContent = `Lv.${info.lv} ${getTitle(info.lv)}`;
+      document.getElementById("expText").textContent = `${info.current} / ${info.need} EXP (累計${info.totalExp})`;
+      document.getElementById("expBar").style.width = `${Math.min(100, (info.current / info.need) * 100)}%`;
+      document.getElementById("questCount").textContent = `本日のクエスト: ${state.dailyQuests} / 3`;
+
+      const entries = Object.entries(state.gear);
+      const gearList = document.getElementById("gearList");
+      gearList.innerHTML = entries.length
+        ? entries.map(([k, v]) => `<div class="gear-item">${k} +${v}</div>`).join("")
+        : `<div class="muted">まだ装備なし</div>`;
+
+      document.getElementById("gearSummary").textContent =
+        `装備種類: ${entries.length} / ${GEAR_POOL.length}（Lv.10目安: 累計2,340 EXP）`;
+
+      document.getElementById("gachaBtn").disabled = state.lastGachaDate === todayStr();
+      drawSprite(info.lv, entries.length);
+
+      const logBox = document.getElementById("logBox");
+      logBox.innerHTML = state.logs.length
+        ? state.logs.map(l => `<div class="log-item">${l.date} | ${l.min}分 | +${l.gained}EXP — ${l.memo}</div>`).join("")
+        : `<div class="muted">履歴はまだない</div>`;
+    }
+
+    function toggleShare() {
+      const box = document.getElementById("shareBox");
+      const info = calcLevelInfo(state.totalExp);
+      const gearText = Object.entries(state.gear).map(([k, v]) => `${k}+${v}`).join(", ") || "なし";
+      box.textContent =
+`【勉強時間EXP ステータス】
+Lv.${info.lv} ${getTitle(info.lv)}
+累計EXP: ${state.totalExp} / 2,340 (Lv.10目安)
+連続日数: ${state.streak}日
+装備: ${gearText}`;
+      box.style.display = box.style.display === "block" ? "none" : "block";
+    }
+
+    function toggleLogs() {
+      const box = document.getElementById("logBox");
+      box.style.display = box.style.display === "none" ? "block" : "none";
+    }
+
+    function setStatus(msg) {
+      document.getElementById("statusMsg").textContent = msg;
+    }
+
+    setupPwa();
+    renderTimer();
+    renderAll();
+  </script>
+</body>
+</html>
