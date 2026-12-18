@@ -172,7 +172,7 @@
         <div class="badge" id="streakBadge">🔥 0日連続</div>
       </div>
       <div class="row" style="margin-top:6px;">
-        <div id="lvTitle" style="font-weight:700;">Lv.1 見習いノート兵</div>
+        <div id="lvTitle" style="font-weight:700;">Lv.1 [E] 見習いノート兵</div>
         <div class="muted" id="expText">0 / 100 EXP (累計0)</div>
       </div>
       <div class="bar-wrap"><div class="bar" id="expBar"></div></div>
@@ -331,6 +331,15 @@
       return "マスター";
     }
 
+    function getRankInfo(lv) {
+      if (lv >= 15) return { rank: "S", color: "#38bdf8" };
+      if (lv >= 10) return { rank: "A", color: "#facc15" };
+      if (lv >= 8)  return { rank: "B", color: "#a855f7" };
+      if (lv >= 5)  return { rank: "C", color: "#22c55e" };
+      if (lv >= 3)  return { rank: "D", color: "#60a5fa" };
+      return { rank: "E", color: "#94a3b8" };
+    }
+
     function getMultiplier(streak) {
       return 1 + Math.min(streak, 7) * 0.05;
     }
@@ -399,7 +408,9 @@
       if (state.dailyQuests < 3) state.dailyQuests++;
 
       const gained = Math.round((baseExp + bonusExp) * getMultiplier(state.streak));
+      const prevRank = getRankInfo(calcLevelInfo(state.totalExp).lv).rank;
       state.totalExp += gained;
+      const nextRank = getRankInfo(calcLevelInfo(state.totalExp).lv).rank;
 
       state.logs.unshift({
         date: today,
@@ -414,10 +425,11 @@
       saveState();
       renderAll();
 
+      const rankUpText = prevRank !== nextRank ? ` ランクアップ！${prevRank} → ${nextRank}` : "";
       if (!memo) {
-        setStatus(`+${gained} EXP獲得（1行メモを入れるとボーナス+20対象）`);
+        setStatus(`+${gained} EXP獲得（1行メモを入れるとボーナス+20対象）${rankUpText}`);
       } else {
-        setStatus(`+${gained} EXP獲得！`);
+        setStatus(`+${gained} EXP獲得！${rankUpText}`);
       }
     }
 
@@ -439,6 +451,11 @@
       const canvas = document.getElementById("sprite");
       const ctx = canvas.getContext("2d");
       ctx.clearRect(0, 0, 16, 16);
+
+      const { color } = getRankInfo(lv);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(0.5, 0.5, 15, 15);
 
       const bodyColor = lv >= 8 ? "#38bdf8" : lv >= 4 ? "#22c55e" : "#94a3b8";
       const hatColor = lv >= 10 ? "#facc15" : lv >= 5 ? "#a855f7" : "#475569";
@@ -462,8 +479,9 @@
 
     function renderAll() {
       const info = calcLevelInfo(state.totalExp);
+      const { rank } = getRankInfo(info.lv);
       document.getElementById("streakBadge").textContent = `🔥 ${state.streak}日連続`;
-      document.getElementById("lvTitle").textContent = `Lv.${info.lv} ${getTitle(info.lv)}`;
+      document.getElementById("lvTitle").textContent = `Lv.${info.lv} [${rank}] ${getTitle(info.lv)}`;
       document.getElementById("expText").textContent = `${info.current} / ${info.need} EXP (累計${info.totalExp})`;
       document.getElementById("expBar").style.width = `${Math.min(100, (info.current / info.need) * 100)}%`;
       document.getElementById("questCount").textContent = `本日のクエスト: ${state.dailyQuests} / 3`;
@@ -489,10 +507,11 @@
     function toggleShare() {
       const box = document.getElementById("shareBox");
       const info = calcLevelInfo(state.totalExp);
+      const { rank } = getRankInfo(info.lv);
       const gearText = Object.entries(state.gear).map(([k, v]) => `${k}+${v}`).join(", ") || "なし";
       box.textContent =
 `【勉強時間EXP ステータス】
-Lv.${info.lv} ${getTitle(info.lv)}
+Lv.${info.lv} (ランク${rank}) ${getTitle(info.lv)}
 累計EXP: ${state.totalExp} / 2,340 (Lv.10目安)
 連続日数: ${state.streak}日
 装備: ${gearText}`;
