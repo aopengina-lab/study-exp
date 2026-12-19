@@ -220,6 +220,11 @@
       </div>
       <div class="share-box" id="shareBox"></div>
       <div id="logBox" style="display:none; margin-top:8px;"></div>
+      <div class="btn-row" style="grid-template-columns: 1fr 1fr; margin-top:10px; margin-bottom:0;">
+        <button onclick="exportBackup()">JSON保存</button>
+        <button onclick="document.getElementById('importFile').click()">JSON復元</button>
+      </div>
+      <input type="file" id="importFile" accept=".json,application/json" style="display:none;" onchange="importBackup(event)" />
     </section>
   </main>
 
@@ -242,6 +247,7 @@
     let state = loadState();
     let selectedMinutes = 25;
     let remainingSec = 25 * 60;
+    let endAt = null;
     let intervalId = null;
 
     function createIconDataUrl(size) {
@@ -348,30 +354,43 @@
       if (intervalId) return;
       selectedMinutes = min;
       remainingSec = min * 60;
+      endAt = null;
       renderTimer();
+    }
+
+    function syncTimerFromClock() {
+      if (!endAt) return;
+      const diff = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
+      remainingSec = diff;
+      renderTimer();
+      if (diff === 0 && intervalId) {
+        clearInterval(intervalId);
+        intervalId = null;
+        endAt = null;
+        document.getElementById("toggleBtn").textContent = "スタート";
+        setStatus("タイマー終了！1行メモを書いて完了しよう。");
+      }
     }
 
     function toggleTimer() {
       const btn = document.getElementById("toggleBtn");
       if (intervalId) {
+        syncTimerFromClock();
         clearInterval(intervalId);
         intervalId = null;
+        endAt = null;
         btn.textContent = "スタート";
         return;
       }
+      if (remainingSec <= 0) remainingSec = selectedMinutes * 60;
+      endAt = Date.now() + remainingSec * 1000;
       btn.textContent = "一時停止";
-      intervalId = setInterval(() => {
-        if (remainingSec > 0) {
-          remainingSec--;
-          renderTimer();
-        } else {
-          clearInterval(intervalId);
-          intervalId = null;
-          btn.textContent = "スタート";
-          setStatus("タイマー終了！1行メモを書いて完了しよう。");
-        }
-      }, 1000);
+      intervalId = setInterval(syncTimerFromClock, 500);
     }
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && endAt) syncTimerFromClock();
+    });
 
     function resetTimer() {
       if (intervalId) {
@@ -379,6 +398,7 @@
         intervalId = null;
         document.getElementById("toggleBtn").textContent = "スタート";
       }
+      endAt = null;
       remainingSec = selectedMinutes * 60;
       renderTimer();
     }
@@ -390,6 +410,7 @@
     }
 
     function completeSession() {
+      if (endAt) syncTimerFromClock();
       const memo = document.getElementById("memoInput").value.trim();
       const elapsedMin = Math.max(1, Math.round((selectedMinutes * 60 - remainingSec) / 60) || selectedMinutes);
       const today = todayStr();
@@ -445,6 +466,37 @@
       saveState();
       renderAll();
       setStatus(`ガチャ結果：「${item}」Lv.${state.gear[item]}！`);
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `study-exp-backup-${todayStr()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      setStatus("バックアップJSONを保存した。");
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (typeof parsed.totalExp !== "number") throw new Error("invalid");
+          state = { ...defaultState(), ...parsed };
+          saveState();
+          renderAll();
+          setStatus("バックアップから復元完了！");
+        } catch {
+          setStatus("JSONの形式が合っていない。");
+        }
+        event.target.value = "";
+      };
+      reader.readAsText(file);
     }
 
     function drawSprite(lv, gearCount) {
@@ -512,7 +564,7 @@
       box.textContent =
 `【勉強時間EXP ステータス】
 Lv.${info.lv} (ランク${rank}) ${getTitle(info.lv)}
-累計EXP: ${state.totalExp} / 2,340 (Lv.10目安)
+累計EXP: ${info.totalExp} / 2,340 (Lv.10目安)
 連続日数: ${state.streak}日
 装備: ${gearText}`;
       box.style.display = box.style.display === "block" ? "none" : "block";
