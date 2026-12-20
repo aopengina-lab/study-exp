@@ -1097,7 +1097,16 @@ Lv.${info.lv} (ランク${rank}) ${getTitle(info.lv)}
     // 赤丸のキャラクターにも装備をリアルタイム反映
     updateMainAvatar();
   }
-
+　  // 念のため、キャラ枠の反映を確定させる
+  window.addEventListener("DOMContentLoaded", () => {
+    const fallbackBox = document.getElementById("avatarBox");
+    if (fallbackBox && typeof buildEquippedAvatarSVG === "function") {
+      fallbackBox.innerHTML = buildEquippedAvatarSVG();
+    }
+    if (typeof renderGachaUI === "function") {
+      renderGachaUI();
+    }
+  });
   function playGacha(item, promoted = false) {
     lastRolledItem = item;
     const overlay = document.getElementById("gacha-overlay");
