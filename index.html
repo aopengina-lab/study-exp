@@ -583,14 +583,42 @@ Lv.${info.lv} (ランク${rank}) ${getTitle(info.lv)}
     renderTimer();
     renderAll();
   </script>
- <!-- ガチャ＆装備エリア（あとで好きな場所へ移動OK） -->
+ <!-- ガチャ＆ステータス＆装備エリア -->
 <div id="gacha-section" style="margin: 16px 0; padding: 16px; border-radius: 16px; background: #0f172a; color: #f8fafc; border: 1px solid #334155;">
-  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-    <strong style="font-size:16px;">🎰 学習ガチャ＆装備</strong>
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+    <strong style="font-size:16px;">🎰 学習ガチャ＆ステータス装備</strong>
     <span id="total-exp-bonus" style="font-size:13px; color:#38bdf8; font-weight:700;">装備ボーナス: EXP +0%</span>
   </div>
 
-  <!-- テスト用ボタン群（本番では「ガチャを引く」だけ残せばOK） -->
+  <!-- 2枚目風：3ステータス表示バー（力・知恵・素早さ） -->
+  <div id="hero-stats-bar" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-bottom:14px;">
+    <div style="background:#1e293b; border:1px solid #334155; border-radius:12px; padding:10px; display:flex; align-items:center; gap:8px;">
+      <span style="font-size:22px;">⚔️</span>
+      <div>
+        <div style="font-size:11px; color:#94a3b8;">力</div>
+        <div id="stat-str" style="font-size:18px; font-weight:900; color:#f87171;">10</div>
+        <div id="stat-str-sub" style="font-size:10px; color:#fca5a5;">(基礎10 + 装備0)</div>
+      </div>
+    </div>
+    <div style="background:#1e293b; border:1px solid #334155; border-radius:12px; padding:10px; display:flex; align-items:center; gap:8px;">
+      <span style="font-size:22px;">🔮</span>
+      <div>
+        <div style="font-size:11px; color:#94a3b8;">知恵</div>
+        <div id="stat-int" style="font-size:18px; font-weight:900; color:#60a5fa;">10</div>
+        <div id="stat-int-sub" style="font-size:10px; color:#93c5fd;">(基礎10 + 装備0)</div>
+      </div>
+    </div>
+    <div style="background:#1e293b; border:1px solid #334155; border-radius:12px; padding:10px; display:flex; align-items:center; gap:8px;">
+      <span style="font-size:22px;">🪶</span>
+      <div>
+        <div style="font-size:11px; color:#94a3b8;">素早さ</div>
+        <div id="stat-agi" style="font-size:18px; font-weight:900; color:#4ade80;">10</div>
+        <div id="stat-agi-sub" style="font-size:10px; color:#86efac;">(基礎10 + 装備0)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ガチャボタン群 -->
   <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
     <button type="button" onclick="rollGacha()" style="padding:10px 18px; font-size:15px; font-weight:800; border-radius:10px; border:none; background:linear-gradient(135deg,#2563eb,#7c3aed); color:#fff; cursor:pointer;">
       🎲 ガチャを引く（1回）
@@ -602,11 +630,12 @@ Lv.${info.lv} (ランク${rank}) ${getTitle(info.lv)}
 
   <!-- キャラクター現在の装備スロット -->
   <div style="font-size:13px; font-weight:700; color:#94a3b8; margin-bottom:6px;">🧙‍♂️ キャラクター装備中</div>
-  <div id="equipped-slots" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:8px; margin-bottom:14px;"></div>
+  <div id="equipped-slots" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(135px, 1fr)); gap:8px; margin-bottom:14px;"></div>
 
-  <!-- 所持アイテム一覧（タップで装備） -->
+  <!-- 3枚目風：スロット別タブ＋所持アイテム一覧 -->
   <div style="font-size:13px; font-weight:700; color:#94a3b8; margin-bottom:6px;">🎒 所持アイテム（タップで装備）</div>
-  <div id="gacha-inventory" style="display:flex; flex-wrap:wrap; gap:6px; font-size:12px;"></div>
+  <div id="inventory-tabs" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;"></div>
+  <div id="gacha-inventory" style="display:flex; flex-direction:column; gap:6px; font-size:13px;"></div>
 </div>
 
 <!-- ガチャ演出用オーバーレイ -->
@@ -618,7 +647,7 @@ Lv.${info.lv} (ランク${rank}) ${getTitle(info.lv)}
       <div id="gacha-rarity" class="gacha-rarity">R</div>
       <div id="gacha-slot-label" class="gacha-slot-label">武器</div>
       <div id="gacha-item-name" class="gacha-item-name">木製の鉛筆</div>
-      <div id="gacha-item-effect" class="gacha-item-effect">EXP +2%</div>
+      <div id="gacha-item-effect" class="gacha-item-effect">EXP +2% / 力+2</div>
       <div id="gacha-promo-badge" class="gacha-promo hidden">昇格演出!!</div>
       <div style="display:flex; gap:8px; justify-content:center; margin-top:16px;">
         <button id="gacha-equip-now" type="button" class="gacha-equip-btn">すぐ装備する</button>
@@ -713,7 +742,7 @@ Lv.${info.lv} (ランク${rank}) ${getTitle(info.lv)}
   }
   .gacha-slot-label { font-size: 12px; color: #94a3b8; margin-top: 2px; }
   .gacha-item-name { font-size: 21px; font-weight: 800; margin: 10px 0 6px; }
-  .gacha-item-effect { font-size: 14px; color: #38bdf8; font-weight: 700; }
+  .gacha-item-effect { font-size: 13px; color: #38bdf8; font-weight: 700; }
   .gacha-promo {
     display: inline-block; font-size: 12px; font-weight: 800; color: #fde047;
     background: rgba(250,204,21,0.18); border: 1px solid #fde047;
@@ -727,6 +756,13 @@ Lv.${info.lv} (ランク${rank}) ${getTitle(info.lv)}
     background: #334155; color: #fff; border: none; border-radius: 10px;
     padding: 10px 18px; font-size: 14px; font-weight: 700; cursor: pointer;
   }
+  .inv-tab-btn {
+    padding: 6px 12px; border-radius: 8px; border: 1px solid #334155;
+    background: #1e293b; color: #cbd5e1; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .inv-tab-btn.active {
+    background: #7c3aed; border-color: #a78bfa; color: #fff;
+  }
   .shake { animation: shakeScreen 0.35s ease-in-out; }
   .shake-hard { animation: shakeScreen 0.55s ease-in-out; }
   @keyframes shakeScreen {
@@ -739,35 +775,35 @@ Lv.${info.lv} (ランク${rank}) ${getTitle(info.lv)}
 </style>
 
 <script>
-  // 4ランク × 5種類 = 全20アイテム
+  // 4ランク × 5種類 = 全20アイテム（力 str / 知恵 int / 素早さ agi 付き）
   const GACHA_ITEMS = [
     // R (5種)
-    { id: "r_weapon", name: "木製の鉛筆", rarity: "R", slot: "武器", bonus: 2 },
-    { id: "r_head",   name: "集中ハチマキ", rarity: "R", slot: "頭",   bonus: 2 },
-    { id: "r_body",   name: "ジャージの羽織り", rarity: "R", slot: "体",   bonus: 2 },
-    { id: "r_acc",    name: "100均タイマー", rarity: "R", slot: "アクセ", bonus: 2 },
-    { id: "r_aura",   name: "微風の気配", rarity: "R", slot: "オーラ", bonus: 2 },
+    { id: "r_weapon", name: "木製の鉛筆",       rarity: "R",   slot: "武器",   bonus: 2,  str: 2, int: 0, agi: 1 },
+    { id: "r_head",   name: "集中ハチマキ",     rarity: "R",   slot: "頭",     bonus: 2,  str: 0, int: 2, agi: 1 },
+    { id: "r_body",   name: "ジャージの羽織り", rarity: "R",   slot: "体",     bonus: 2,  str: 1, int: 1, agi: 2 },
+    { id: "r_acc",    name: "100均タイマー",    rarity: "R",   slot: "アクセ", bonus: 2,  str: 0, int: 1, agi: 2 },
+    { id: "r_aura",   name: "微風の気配",       rarity: "R",   slot: "オーラ", bonus: 2,  str: 1, int: 0, agi: 2 },
 
     // SR (5種)
-    { id: "sr_weapon", name: "銀のシャープペン", rarity: "SR", slot: "武器", bonus: 5 },
-    { id: "sr_head",   name: "ポモドーロゴーグル", rarity: "SR", slot: "頭",   bonus: 5 },
-    { id: "sr_body",   name: "静寂のパーカー", rarity: "SR", slot: "体",   bonus: 5 },
-    { id: "sr_acc",    name: "知恵のしおり", rarity: "SR", slot: "アクセ", bonus: 5 },
-    { id: "sr_aura",   name: "蒼き集中オーラ", rarity: "SR", slot: "オーラ", bonus: 5 },
+    { id: "sr_weapon", name: "銀のシャープペン",   rarity: "SR", slot: "武器",   bonus: 5,  str: 5, int: 2, agi: 2 },
+    { id: "sr_head",   name: "ポモドーロゴーグル", rarity: "SR", slot: "頭",     bonus: 5,  str: 0, int: 6, agi: 2 },
+    { id: "sr_body",   name: "静寂のパーカー",     rarity: "SR", slot: "体",     bonus: 5,  str: 3, int: 3, agi: 4 },
+    { id: "sr_acc",    name: "知恵のしおり",       rarity: "SR", slot: "アクセ", bonus: 5,  str: 0, int: 5, agi: 3 },
+    { id: "sr_aura",   name: "蒼き集中オーラ",     rarity: "SR", slot: "オーラ", bonus: 5,  str: 2, int: 2, agi: 5 },
 
     // SSR (5種)
-    { id: "ssr_weapon", name: "黄金の万年筆", rarity: "SSR", slot: "武器", bonus: 10 },
-    { id: "ssr_head",   name: "賢者のヘッドホン", rarity: "SSR", slot: "頭",   bonus: 10 },
-    { id: "ssr_body",   name: "夜更かし耐性コート", rarity: "SSR", slot: "体",   bonus: 10 },
-    { id: "ssr_acc",    name: "連続学習シールド", rarity: "SSR", slot: "アクセ", bonus: 10 },
-    { id: "ssr_aura",   name: "紫電の覚醒オーラ", rarity: "SSR", slot: "オーラ", bonus: 10 },
+    { id: "ssr_weapon", name: "黄金の万年筆",       rarity: "SSR", slot: "武器",   bonus: 10, str: 10, int: 4, agi: 3 },
+    { id: "ssr_head",   name: "賢者のヘッドホン",   rarity: "SSR", slot: "頭",     bonus: 10, str: 2,  int: 12, agi: 4 },
+    { id: "ssr_body",   name: "夜更かし耐性コート", rarity: "SSR", slot: "体",     bonus: 10, str: 6,  int: 6,  agi: 6 },
+    { id: "ssr_acc",    name: "連続学習シールド",   rarity: "SSR", slot: "アクセ", bonus: 10, str: 4,  int: 8,  agi: 6 },
+    { id: "ssr_aura",   name: "紫電の覚醒オーラ",   rarity: "SSR", slot: "オーラ", bonus: 10, str: 5,  int: 5,  agi: 10 },
 
     // UR (5種)
-    { id: "ur_weapon", name: "エクスカリバーペン", rarity: "UR", slot: "武器", bonus: 20 },
-    { id: "ur_head",   name: "神速思考の王冠", rarity: "UR", slot: "頭",   bonus: 20 },
-    { id: "ur_body",   name: "真理のローブ", rarity: "UR", slot: "体",   bonus: 20 },
-    { id: "ur_acc",    name: "時の砂時計・極", rarity: "UR", slot: "アクセ", bonus: 20 },
-    { id: "ur_aura",   name: "虹霓の超越オーラ", rarity: "UR", slot: "オーラ", bonus: 20 }
+    { id: "ur_weapon", name: "エクスカリバーペン", rarity: "UR", slot: "武器",   bonus: 20, str: 20, int: 8,  agi: 8 },
+    { id: "ur_head",   name: "神速思考の王冠",     rarity: "UR", slot: "頭",     bonus: 20, str: 5,  int: 22, agi: 10 },
+    { id: "ur_body",   name: "真理のローブ",       rarity: "UR", slot: "体",     bonus: 20, str: 12, int: 14, agi: 12 },
+    { id: "ur_acc",    name: "時の砂時計・極",     rarity: "UR", slot: "アクセ", bonus: 20, str: 8,  int: 15, agi: 15 },
+    { id: "ur_aura",   name: "虹霓の超越オーラ",   rarity: "UR", slot: "オーラ", bonus: 20, str: 12, int: 12, agi: 20 }
   ];
 
   const EQUIP_SLOTS = ["武器", "頭", "体", "アクセ", "オーラ"];
@@ -775,6 +811,7 @@ Lv.${info.lv} (ランク${rank}) ${getTitle(info.lv)}
 
   let gachaData = loadGachaData();
   let lastRolledItem = null;
+  let currentInvTab = "すべて";
 
   function loadGachaData() {
     try {
@@ -790,25 +827,56 @@ Lv.${info.lv} (ランク${rank}) ${getTitle(info.lv)}
     localStorage.setItem(GACHA_STORAGE_KEY, JSON.stringify(gachaData));
   }
 
+  // 既存アプリのEXP（state.totalExp）から基礎ステータス（力・知恵・素早さ）を自動算出
+  function getBaseStats() {
+    const exp = (typeof state !== "undefined" && Number(state.totalExp)) ? Number(state.totalExp) : 0;
+    const lvBonus = Math.floor(exp / 100);
+    return {
+      str: 10 + lvBonus,
+      int: 10 + Math.floor(exp / 80),
+      agi: 10 + Math.floor(exp / 120)
+    };
+  }
+
+  function getEquippedTotals() {
+    let bonus = 0, str = 0, int = 0, agi = 0;
+    for (const slot of EQUIP_SLOTS) {
+      const id = gachaData.equipped[slot];
+      const item = GACHA_ITEMS.find(i => i.id === id);
+      if (item) {
+        bonus += item.bonus || 0;
+        str += item.str || 0;
+        int += item.int || 0;
+        agi += item.agi || 0;
+      }
+    }
+    return { bonus, str, int, agi };
+  }
+
+  function formatStatText(item) {
+    const parts = [];
+    if (item.str) parts.push(`力+${item.str}`);
+    if (item.int) parts.push(`知恵+${item.int}`);
+    if (item.agi) parts.push(`素早さ+${item.agi}`);
+    return parts.join(" / ");
+  }
+
   function pickRarity() {
     const roll = Math.random() * 100;
-    if (roll < 3)  return "UR";  // 3%
-    if (roll < 13) return "SSR"; // 10%
-    if (roll < 40) return "SR";  // 27%
-    return "R";                  // 60%
+    if (roll < 3)  return "UR";
+    if (roll < 13) return "SSR";
+    if (roll < 40) return "SR";
+    return "R";
   }
 
   function rollGacha() {
     let rarity = pickRarity();
     let promoted = false;
-
-    // 10%で1段階昇格（R→SR / SR→SSR / SSR→UR）
     if (Math.random() < 0.1) {
       if (rarity === "R") { rarity = "SR"; promoted = true; }
       else if (rarity === "SR") { rarity = "SSR"; promoted = true; }
       else if (rarity === "SSR") { rarity = "UR"; promoted = true; }
     }
-
     const pool = GACHA_ITEMS.filter(item => item.rarity === rarity);
     const picked = pool[Math.floor(Math.random() * pool.length)];
     grantAndPlay(picked, promoted);
@@ -824,7 +892,6 @@ Lv.${info.lv} (ランク${rank}) ${getTitle(info.lv)}
     if (!gachaData.ownedIds.includes(item.id)) {
       gachaData.ownedIds.push(item.id);
     }
-    // 未装備スロットなら自動で初装備
     if (!gachaData.equipped[item.slot]) {
       gachaData.equipped[item.slot] = item.id;
     }
@@ -841,23 +908,28 @@ Lv.${info.lv} (ランク${rank}) ${getTitle(info.lv)}
     renderGachaUI();
   }
 
-  function getEquippedExpBonus() {
-    let total = 0;
-    for (const slot of EQUIP_SLOTS) {
-      const id = gachaData.equipped[slot];
-      const item = GACHA_ITEMS.find(i => i.id === id);
-      if (item) total += item.bonus;
-    }
-    return total;
+  function setInvTab(tab) {
+    currentInvTab = tab;
+    renderGachaUI();
   }
 
   function renderGachaUI() {
     const slotsEl = document.getElementById("equipped-slots");
     const invEl = document.getElementById("gacha-inventory");
+    const tabsEl = document.getElementById("inventory-tabs");
     const bonusEl = document.getElementById("total-exp-bonus");
     if (!slotsEl || !invEl) return;
 
-    bonusEl.textContent = `装備ボーナス: EXP +${getEquippedExpBonus()}%`;
+    const base = getBaseStats();
+    const eq = getEquippedTotals();
+
+    document.getElementById("stat-str").textContent = base.str + eq.str;
+    document.getElementById("stat-str-sub").textContent = `(基礎${base.str} + 装備${eq.str})`;
+    document.getElementById("stat-int").textContent = base.int + eq.int;
+    document.getElementById("stat-int-sub").textContent = `(基礎${base.int} + 装備${eq.int})`;
+    document.getElementById("stat-agi").textContent = base.agi + eq.agi;
+    document.getElementById("stat-agi-sub").textContent = `(基礎${base.agi} + 装備${eq.agi})`;
+    bonusEl.textContent = `装備ボーナス: EXP +${eq.bonus}%`;
 
     slotsEl.innerHTML = EQUIP_SLOTS.map(slot => {
       const id = gachaData.equipped[slot];
@@ -868,24 +940,44 @@ Lv.${info.lv} (ランク${rank}) ${getTitle(info.lv)}
           <div style="font-size:13px; font-weight:700; margin-top:2px;">
             ${item ? `[${item.rarity}] ${item.name}` : "未装備"}
           </div>
-          <div style="font-size:11px; color:#38bdf8;">${item ? `EXP +${item.bonus}%` : "-"}</div>
+          <div style="font-size:11px; color:#38bdf8; margin-top:2px;">
+            ${item ? `EXP+${item.bonus}% / ${formatStatText(item)}` : "-"}
+          </div>
         </div>
       `;
     }).join("");
 
-    if (gachaData.ownedIds.length === 0) {
-      invEl.innerHTML = `<span style="color:#64748b;">まだアイテムを持っていません</span>`;
+    const tabs = ["すべて", ...EQUIP_SLOTS];
+    tabsEl.innerHTML = tabs.map(tab => `
+      <button type="button" onclick="setInvTab('${tab}')" class="inv-tab-btn ${currentInvTab === tab ? "active" : ""}">
+        ${tab}
+      </button>
+    `).join("");
+
+    const filteredIds = gachaData.ownedIds.filter(id => {
+      const item = GACHA_ITEMS.find(i => i.id === id);
+      if (!item) return false;
+      return currentInvTab === "すべて" || item.slot === currentInvTab;
+    });
+
+    if (filteredIds.length === 0) {
+      invEl.innerHTML = `<span style="color:#64748b; padding:8px 0;">該当するアイテムはありません</span>`;
       return;
     }
 
     const equippedSet = new Set(Object.values(gachaData.equipped));
-    invEl.innerHTML = gachaData.ownedIds.map(id => {
+    invEl.innerHTML = filteredIds.map(id => {
       const item = GACHA_ITEMS.find(i => i.id === id);
-      if (!item) return "";
       const isEq = equippedSet.has(item.id);
       return `
-        <button type="button" onclick="equipItem('${item.id}')" style="padding:6px 10px; border-radius:8px; border:1px solid ${isEq ? '#10b981' : '#475569'}; background:${isEq ? '#064e3b' : '#1e293b'}; color:#fff; cursor:pointer;">
-          [${item.rarity}] ${item.name} (${item.slot}) ${isEq ? "★装備中" : ""}
+        <button type="button" onclick="equipItem('${item.id}')" style="display:flex; justify-content:space-between; align-items:center; width:100%; padding:10px 12px; border-radius:10px; border:1px solid ${isEq ? '#10b981' : '#334155'}; background:${isEq ? '#064e3b' : '#1e293b'}; color:#fff; cursor:pointer; text-align:left;">
+          <div>
+            <div style="font-weight:700;">[${item.rarity}] ${item.name} <span style="font-size:11px; color:#94a3b8;">(${item.slot})</span></div>
+            <div style="font-size:11px; color:#38bdf8; margin-top:2px;">EXP+${item.bonus}% / ${formatStatText(item)}</div>
+          </div>
+          <span style="font-size:12px; font-weight:800; color:${isEq ? '#34d399' : '#94a3b8'};">
+            ${isEq ? "★装備中" : "装備する"}
+          </span>
         </button>
       `;
     }).join("");
@@ -918,12 +1010,11 @@ Lv.${info.lv} (ランク${rank}) ${getTitle(info.lv)}
     rarityEl.textContent = item.rarity;
     slotEl.textContent = `スロット：${item.slot}`;
     nameEl.textContent = item.name;
-    effectEl.textContent = `装備効果：EXP +${item.bonus}%`;
+    effectEl.textContent = `EXP +${item.bonus}% / ${formatStatText(item)}`;
 
     const waitMs = r === "ur" ? 1000 : 850;
     setTimeout(() => {
       orb.style.display = "none";
-
       flash.classList.remove("flash-active");
       void flash.offsetWidth;
       flash.classList.add("flash-active");
