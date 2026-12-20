@@ -583,5 +583,180 @@ Lv.${info.lv} (ランク${rank}) ${getTitle(info.lv)}
     renderTimer();
     renderAll();
   </script>
+  <!-- ガチャテスト用ボタン（あとで消してOK） -->
+<button
+  type="button"
+  onclick="playGacha({ name: 'EXPブースト+20%', rarity: 'SSR' })"
+  style="padding: 12px 20px; font-size: 16px; font-weight: 700; border-radius: 10px; border: none; background: #2563eb; color: #fff; cursor: pointer;"
+>
+  ガチャテスト
+</button>
+
+<!-- ガチャ演出用オーバーレイ -->
+<div id="gacha-overlay" class="gacha-overlay hidden">
+  <div id="gacha-flash" class="gacha-flash"></div>
+  <div id="gacha-stage" class="gacha-stage">
+    <div id="gacha-orb" class="gacha-orb"></div>
+    <div id="gacha-card" class="gacha-card hidden">
+      <div id="gacha-rarity" class="gacha-rarity">SSR</div>
+      <div id="gacha-item-name" class="gacha-item-name">EXPブースト+20%</div>
+      <button id="gacha-close" type="button" class="gacha-close">OK</button>
+    </div>
+  </div>
+</div>
+
+<style>
+  .gacha-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(10, 12, 20, 0.92);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .gacha-overlay.hidden,
+  .hidden {
+    display: none !important;
+  }
+
+  .gacha-flash {
+    position: fixed;
+    inset: 0;
+    background: #fff;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 10000;
+  }
+  .flash-active {
+    animation: flashAnim 0.45s ease-out forwards;
+  }
+  @keyframes flashAnim {
+    0% { opacity: 0.95; }
+    100% { opacity: 0; }
+  }
+
+  .gacha-orb {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff 0%, #3b82f6 60%, transparent 100%);
+    box-shadow: 0 0 40px #3b82f6;
+    animation: orbCharge 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  }
+  .gacha-orb.sr {
+    background: radial-gradient(circle, #fff 0%, #c084fc 60%, transparent 100%);
+    box-shadow: 0 0 50px #c084fc;
+  }
+  .gacha-orb.ssr {
+    background: radial-gradient(circle, #fff 0%, #f59e0b 45%, #ec4899 75%, transparent 100%);
+    box-shadow: 0 0 60px #f59e0b, 0 0 100px #ec4899;
+  }
+  @keyframes orbCharge {
+    0% { transform: scale(0.3); opacity: 0.4; }
+    60% { transform: scale(1.25); opacity: 1; }
+    80% { transform: scale(0.95) rotate(8deg); }
+    100% { transform: scale(1.8); opacity: 0; }
+  }
+
+  .gacha-card {
+    background: #1e293b;
+    border: 3px solid #60a5fa;
+    border-radius: 20px;
+    padding: 32px 28px;
+    text-align: center;
+    color: #fff;
+    min-width: 240px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    animation: cardPop 0.4s cubic-bezier(0.17, 0.89, 0.32, 1.49) forwards;
+  }
+  .gacha-card.sr {
+    border-color: #c084fc;
+    box-shadow: 0 0 35px rgba(192, 132, 252, 0.6);
+  }
+  .gacha-card.ssr {
+    border-color: #fbbf24;
+    background: linear-gradient(135deg, #1e293b 0%, #3b0764 100%);
+    box-shadow: 0 0 45px rgba(251, 191, 36, 0.8);
+  }
+  @keyframes cardPop {
+    0% { transform: scale(0.4); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .gacha-rarity {
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: 0.1em;
+    margin-bottom: 10px;
+  }
+  .gacha-item-name {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 24px;
+  }
+  .gacha-close {
+    background: #3b82f6;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 28px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .shake {
+    animation: shakeScreen 0.35s ease-in-out;
+  }
+  @keyframes shakeScreen {
+    0%, 100% { transform: translate(0, 0); }
+    20% { transform: translate(-8px, 6px); }
+    40% { transform: translate(8px, -6px); }
+    60% { transform: translate(-6px, -4px); }
+    80% { transform: translate(6px, 4px); }
+  }
+</style>
+
+<script>
+  function playGacha(item = { name: "EXPブースト+20%", rarity: "SSR" }) {
+    const overlay = document.getElementById("gacha-overlay");
+    const orb = document.getElementById("gacha-orb");
+    const card = document.getElementById("gacha-card");
+    const flash = document.getElementById("gacha-flash");
+    const rarityEl = document.getElementById("gacha-rarity");
+    const nameEl = document.getElementById("gacha-item-name");
+
+    const r = (item.rarity || "r").toLowerCase();
+    overlay.classList.remove("hidden");
+    card.classList.add("hidden");
+
+    orb.className = "gacha-orb " + r;
+    orb.style.display = "block";
+    void orb.offsetWidth;
+
+    card.className = "gacha-card hidden " + r;
+    rarityEl.textContent = item.rarity || "R";
+    nameEl.textContent = item.name || "アイテム";
+
+    setTimeout(() => {
+      orb.style.display = "none";
+
+      flash.classList.remove("flash-active");
+      void flash.offsetWidth;
+      flash.classList.add("flash-active");
+
+      if (r === "ssr" || r === "sr") {
+        overlay.classList.add("shake");
+        setTimeout(() => overlay.classList.remove("shake"), 400);
+      }
+      card.classList.remove("hidden");
+    }, 850);
+  }
+
+  document.getElementById("gacha-close").addEventListener("click", () => {
+    document.getElementById("gacha-overlay").classList.add("hidden");
+  });
+</script>
 </body>
 </html>
