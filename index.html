@@ -590,7 +590,7 @@ Lv.${info.lv} (ランク${rank}) ${getTitle(info.lv)}
     <span id="total-exp-bonus" style="font-size:13px; color:#38bdf8; font-weight:700;">装備ボーナス: EXP +0%</span>
   </div>
 
-  <!-- 2枚目風：3ステータス表示バー（力・知恵・素早さ） -->
+  <!-- 3ステータス表示バー（力・知恵・素早さ） -->
   <div id="hero-stats-bar" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-bottom:14px;">
     <div style="background:#1e293b; border:1px solid #334155; border-radius:12px; padding:10px; display:flex; align-items:center; gap:8px;">
       <span style="font-size:22px;">⚔️</span>
@@ -632,13 +632,13 @@ Lv.${info.lv} (ランク${rank}) ${getTitle(info.lv)}
   <div style="font-size:13px; font-weight:700; color:#94a3b8; margin-bottom:6px;">🧙‍♂️ キャラクター装備中</div>
   <div id="equipped-slots" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(135px, 1fr)); gap:8px; margin-bottom:14px;"></div>
 
-  <!-- 3枚目風：スロット別タブ＋所持アイテム一覧 -->
+  <!-- 所持アイテム（スロット別タブ＋ドット絵アイコン付き） -->
   <div style="font-size:13px; font-weight:700; color:#94a3b8; margin-bottom:6px;">🎒 所持アイテム（タップで装備）</div>
   <div id="inventory-tabs" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;"></div>
   <div id="gacha-inventory" style="display:flex; flex-direction:column; gap:6px; font-size:13px;"></div>
 </div>
 
-<!-- ガチャ演出用オーバーレイ -->
+<!-- ガチャ演出用オーバーレイ（ドット絵表示付き） -->
 <div id="gacha-overlay" class="gacha-overlay hidden">
   <div id="gacha-flash" class="gacha-flash"></div>
   <div id="gacha-stage" class="gacha-stage">
@@ -646,6 +646,8 @@ Lv.${info.lv} (ランク${rank}) ${getTitle(info.lv)}
     <div id="gacha-card" class="gacha-card hidden">
       <div id="gacha-rarity" class="gacha-rarity">R</div>
       <div id="gacha-slot-label" class="gacha-slot-label">武器</div>
+      <!-- ここに20種のドット絵SVGが表示される -->
+      <div id="gacha-pixel-wrap" class="gacha-pixel-wrap"></div>
       <div id="gacha-item-name" class="gacha-item-name">木製の鉛筆</div>
       <div id="gacha-item-effect" class="gacha-item-effect">EXP +2% / 力+2</div>
       <div id="gacha-promo-badge" class="gacha-promo hidden">昇格演出!!</div>
@@ -682,18 +684,9 @@ Lv.${info.lv} (ランク${rank}) ${getTitle(info.lv)}
     box-shadow: 0 0 40px #38bdf8;
     animation: orbCharge 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
   }
-  .gacha-orb.r {
-    background: radial-gradient(circle, #fff 0%, #38bdf8 60%, transparent 100%);
-    box-shadow: 0 0 36px #38bdf8;
-  }
-  .gacha-orb.sr {
-    background: radial-gradient(circle, #fff 0%, #c084fc 60%, transparent 100%);
-    box-shadow: 0 0 50px #c084fc;
-  }
-  .gacha-orb.ssr {
-    background: radial-gradient(circle, #fff 0%, #f59e0b 50%, #ec4899 80%, transparent 100%);
-    box-shadow: 0 0 65px #f59e0b;
-  }
+  .gacha-orb.r { background: radial-gradient(circle, #fff 0%, #38bdf8 60%, transparent 100%); box-shadow: 0 0 36px #38bdf8; }
+  .gacha-orb.sr { background: radial-gradient(circle, #fff 0%, #c084fc 60%, transparent 100%); box-shadow: 0 0 50px #c084fc; }
+  .gacha-orb.ssr { background: radial-gradient(circle, #fff 0%, #f59e0b 50%, #ec4899 80%, transparent 100%); box-shadow: 0 0 65px #f59e0b; }
   .gacha-orb.ur {
     background: conic-gradient(from 0deg, #ff0080, #ff8c00, #ffd700, #00e676, #00b0ff, #d500f9, #ff0080);
     box-shadow: 0 0 70px #ffd700, 0 0 120px #ff0080;
@@ -714,8 +707,8 @@ Lv.${info.lv} (ランク${rank}) ${getTitle(info.lv)}
 
   .gacha-card {
     background: #1e293b; border: 3px solid #38bdf8;
-    border-radius: 20px; padding: 28px 24px; text-align: center;
-    color: #fff; min-width: 260px; max-width: 90vw;
+    border-radius: 20px; padding: 26px 24px; text-align: center;
+    color: #fff; min-width: 270px; max-width: 90vw;
     box-shadow: 0 20px 50px rgba(0,0,0,0.6);
     animation: cardPop 0.4s cubic-bezier(0.17, 0.89, 0.32, 1.49) forwards;
   }
@@ -735,13 +728,24 @@ Lv.${info.lv} (ランク${rank}) ${getTitle(info.lv)}
     100% { transform: scale(1); opacity: 1; }
   }
 
+  .gacha-pixel-wrap {
+    margin: 12px auto 8px;
+    width: 96px; height: 96px;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(15, 23, 42, 0.7);
+    border-radius: 16px;
+    border: 2px solid rgba(148, 163, 184, 0.35);
+    image-rendering: pixelated;
+  }
+  .gacha-pixel-wrap svg { width: 76px; height: 76px; shape-rendering: crispEdges; }
+
   .gacha-rarity { font-size: 30px; font-weight: 900; letter-spacing: 0.12em; }
   .gacha-card.ur .gacha-rarity {
     background: linear-gradient(90deg, #fde047, #f472b6, #38bdf8);
     -webkit-background-clip: text; -webkit-text-fill-color: transparent;
   }
   .gacha-slot-label { font-size: 12px; color: #94a3b8; margin-top: 2px; }
-  .gacha-item-name { font-size: 21px; font-weight: 800; margin: 10px 0 6px; }
+  .gacha-item-name { font-size: 21px; font-weight: 800; margin: 6px 0; }
   .gacha-item-effect { font-size: 13px; color: #38bdf8; font-weight: 700; }
   .gacha-promo {
     display: inline-block; font-size: 12px; font-weight: 800; color: #fde047;
@@ -760,9 +764,7 @@ Lv.${info.lv} (ランク${rank}) ${getTitle(info.lv)}
     padding: 6px 12px; border-radius: 8px; border: 1px solid #334155;
     background: #1e293b; color: #cbd5e1; font-size: 12px; font-weight: 700; cursor: pointer;
   }
-  .inv-tab-btn.active {
-    background: #7c3aed; border-color: #a78bfa; color: #fff;
-  }
+  .inv-tab-btn.active { background: #7c3aed; border-color: #a78bfa; color: #fff; }
   .shake { animation: shakeScreen 0.35s ease-in-out; }
   .shake-hard { animation: shakeScreen 0.55s ease-in-out; }
   @keyframes shakeScreen {
@@ -772,39 +774,166 @@ Lv.${info.lv} (ランク${rank}) ${getTitle(info.lv)}
     60% { transform: translate(-7px, -5px); }
     80% { transform: translate(7px, 5px); }
   }
+  .inv-icon-box {
+    width: 36px; height: 36px; flex-shrink: 0;
+    background: #0f172a; border-radius: 8px; border: 1px solid #334155;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .inv-icon-box svg { width: 28px; height: 28px; shape-rendering: crispEdges; }
 </style>
 
 <script>
-  // 4ランク × 5種類 = 全20アイテム（力 str / 知恵 int / 素早さ agi 付き）
+  // 4ランク × 5種類 = 全20アイテム
   const GACHA_ITEMS = [
-    // R (5種)
     { id: "r_weapon", name: "木製の鉛筆",       rarity: "R",   slot: "武器",   bonus: 2,  str: 2, int: 0, agi: 1 },
     { id: "r_head",   name: "集中ハチマキ",     rarity: "R",   slot: "頭",     bonus: 2,  str: 0, int: 2, agi: 1 },
     { id: "r_body",   name: "ジャージの羽織り", rarity: "R",   slot: "体",     bonus: 2,  str: 1, int: 1, agi: 2 },
     { id: "r_acc",    name: "100均タイマー",    rarity: "R",   slot: "アクセ", bonus: 2,  str: 0, int: 1, agi: 2 },
     { id: "r_aura",   name: "微風の気配",       rarity: "R",   slot: "オーラ", bonus: 2,  str: 1, int: 0, agi: 2 },
 
-    // SR (5種)
     { id: "sr_weapon", name: "銀のシャープペン",   rarity: "SR", slot: "武器",   bonus: 5,  str: 5, int: 2, agi: 2 },
     { id: "sr_head",   name: "ポモドーロゴーグル", rarity: "SR", slot: "頭",     bonus: 5,  str: 0, int: 6, agi: 2 },
     { id: "sr_body",   name: "静寂のパーカー",     rarity: "SR", slot: "体",     bonus: 5,  str: 3, int: 3, agi: 4 },
     { id: "sr_acc",    name: "知恵のしおり",       rarity: "SR", slot: "アクセ", bonus: 5,  str: 0, int: 5, agi: 3 },
     { id: "sr_aura",   name: "蒼き集中オーラ",     rarity: "SR", slot: "オーラ", bonus: 5,  str: 2, int: 2, agi: 5 },
 
-    // SSR (5種)
     { id: "ssr_weapon", name: "黄金の万年筆",       rarity: "SSR", slot: "武器",   bonus: 10, str: 10, int: 4, agi: 3 },
     { id: "ssr_head",   name: "賢者のヘッドホン",   rarity: "SSR", slot: "頭",     bonus: 10, str: 2,  int: 12, agi: 4 },
     { id: "ssr_body",   name: "夜更かし耐性コート", rarity: "SSR", slot: "体",     bonus: 10, str: 6,  int: 6,  agi: 6 },
     { id: "ssr_acc",    name: "連続学習シールド",   rarity: "SSR", slot: "アクセ", bonus: 10, str: 4,  int: 8,  agi: 6 },
     { id: "ssr_aura",   name: "紫電の覚醒オーラ",   rarity: "SSR", slot: "オーラ", bonus: 10, str: 5,  int: 5,  agi: 10 },
 
-    // UR (5種)
     { id: "ur_weapon", name: "エクスカリバーペン", rarity: "UR", slot: "武器",   bonus: 20, str: 20, int: 8,  agi: 8 },
     { id: "ur_head",   name: "神速思考の王冠",     rarity: "UR", slot: "頭",     bonus: 20, str: 5,  int: 22, agi: 10 },
     { id: "ur_body",   name: "真理のローブ",       rarity: "UR", slot: "体",     bonus: 20, str: 12, int: 14, agi: 12 },
     { id: "ur_acc",    name: "時の砂時計・極",     rarity: "UR", slot: "アクセ", bonus: 20, str: 8,  int: 15, agi: 15 },
     { id: "ur_aura",   name: "虹霓の超越オーラ",   rarity: "UR", slot: "オーラ", bonus: 20, str: 12, int: 12, agi: 20 }
   ];
+
+  // 各20種アイテムのドット絵SVG（16x16グリッド）
+  function getItemPixelSVG(itemId) {
+    const map = {
+      // 武器 (5種)
+      r_weapon:  `<rect x="4" y="10" width="2" height="2" fill="#f59e0b"/><rect x="5" y="9" width="2" height="2" fill="#fcd34d"/><rect x="6" y="8" width="2" height="2" fill="#fcd34d"/><rect x="7" y="7" width="2" height="2" fill="#fcd34d"/><rect x="8" y="6" width="2" height="2" fill="#fcd34d"/><rect x="9" y="5" width="2" height="2" fill="#fcd34d"/><rect x="10" y="4" width="2" height="2" fill="#f472b6"/><rect x="3" y="11" width="2" height="2" fill="#fde68a"/><rect x="2" y="12" width="1" height="1" fill="#1e293b"/>`,
+      sr_weapon: `<rect x="4" y="10" width="2" height="2" fill="#64748b"/><rect x="5" y="9" width="2" height="2" fill="#cbd5e1"/><rect x="6" y="8" width="2" height="2" fill="#e2e8f0"/><rect x="7" y="7" width="2" height="2" fill="#cbd5e1"/><rect x="8" y="6" width="2" height="2" fill="#94a3b8"/><rect x="9" y="5" width="2" height="2" fill="#e2e8f0"/><rect x="10" y="3" width="3" height="3" fill="#38bdf8"/><rect x="3" y="11" width="2" height="2" fill="#94a3b8"/><rect x="2" y="12" width="1" height="1" fill="#f8fafc"/>`,
+      ssr_weapon:`<rect x="3" y="11" width="2" height="2" fill="#fbbf24"/><rect x="5" y="9" width="3" height="3" fill="#f59e0b"/><rect x="7" y="7" width="3" height="3" fill="#fde047"/><rect x="9" y="5" width="3" height="3" fill="#f59e0b"/><rect x="11" y="3" width="2" height="2" fill="#fef08a"/><rect x="2" y="12" width="2" height="2" fill="#78350f"/>`,
+      ur_weapon: `<rect x="2" y="12" width="2" height="2" fill="#fde047"/><rect x="4" y="10" width="2" height="2" fill="#ec4899"/><rect x="5" y="8" width="3" height="3" fill="#38bdf8"/><rect x="7" y="6" width="3" height="3" fill="#fde047"/><rect x="9" y="4" width="3" height="3" fill="#f8fafc"/><rect x="11" y="2" width="3" height="3" fill="#38bdf8"/><rect x="3" y="7" width="2" height="2" fill="#f59e0b"/><rect x="7" y="11" width="2" height="2" fill="#f59e0b"/>`,
+
+      // 頭 (5種)
+      r_head:    `<rect x="2" y="6" width="12" height="3" fill="#ef4444"/><rect x="2" y="7" width="12" height="1" fill="#fca5a5"/><rect x="12" y="9" width="2" height="3" fill="#ef4444"/><rect x="10" y="9" width="2" height="2" fill="#dc2626"/>`,
+      sr_head:   `<rect x="2" y="6" width="12" height="4" fill="#334155"/><rect x="3" y="7" width="4" height="2" fill="#38bdf8"/><rect x="9" y="7" width="4" height="2" fill="#38bdf8"/><rect x="7" y="7" width="2" height="2" fill="#94a3b8"/>`,
+      ssr_head:  `<rect x="3" y="3" width="10" height="2" fill="#fbbf24"/><rect x="2" y="5" width="2" height="6" fill="#fbbf24"/><rect x="12" y="5" width="2" height="6" fill="#fbbf24"/><rect x="1" y="7" width="3" height="4" fill="#a855f7"/><rect x="12" y="7" width="3" height="4" fill="#a855f7"/>`,
+      ur_head:   `<rect x="2" y="9" width="12" height="3" fill="#fbbf24"/><rect x="2" y="5" width="3" height="4" fill="#fde047"/><rect x="6" y="3" width="4" height="6" fill="#fde047"/><rect x="11" y="5" width="3" height="4" fill="#fde047"/><rect x="7" y="6" width="2" height="2" fill="#ec4899"/><rect x="3" y="8" width="2" height="1" fill="#38bdf8"/><rect x="11" y="8" width="2" height="1" fill="#38bdf8"/>`,
+
+      // 体 (5種)
+      r_body:    `<rect x="4" y="3" width="8" height="10" fill="#64748b"/><rect x="2" y="4" width="2" height="6" fill="#64748b"/><rect x="12" y="4" width="2" height="6" fill="#64748b"/><rect x="7" y="3" width="2" height="10" fill="#cbd5e1"/>`,
+      sr_body:   `<rect x="4" y="3" width="8" height="10" fill="#312e81"/><rect x="2" y="4" width="2" height="6" fill="#312e81"/><rect x="12" y="4" width="2" height="6" fill="#312e81"/><rect x="6" y="4" width="4" height="3" fill="#818cf8"/>`,
+      ssr_body:  `<rect x="3" y="2" width="10" height="12" fill="#1e1b4b"/><rect x="1" y="4" width="2" height="7" fill="#1e1b4b"/><rect x="13" y="4" width="2" height="7" fill="#1e1b4b"/><rect x="7" y="2" width="2" height="12" fill="#fbbf24"/><rect x="4" y="6" width="2" height="2" fill="#fbbf24"/>`,
+      ur_body:   `<rect x="3" y="2" width="10" height="12" fill="#581c87"/><rect x="1" y="4" width="2" height="8" fill="#7e22ce"/><rect x="13" y="4" width="2" height="8" fill="#7e22ce"/><rect x="7" y="2" width="2" height="12" fill="#fde047"/><rect x="4" y="4" width="8" height="2" fill="#38bdf8"/><rect x="4" y="12" width="8" height="2" fill="#ec4899"/>`,
+
+      // アクセ (5種)
+      r_acc:     `<rect x="4" y="4" width="8" height="8" fill="#e2e8f0"/><rect x="5" y="5" width="6" height="6" fill="#0f172a"/><rect x="7" y="6" width="2" height="3" fill="#ef4444"/><rect x="6" y="2" width="4" height="2" fill="#94a3b8"/>`,
+      sr_acc:    `<rect x="5" y="2" width="6" height="11" fill="#38bdf8"/><rect x="6" y="3" width="4" height="8" fill="#bae6fd"/><rect x="5" y="11" width="2" height="3" fill="#38bdf8"/><rect x="9" y="11" width="2" height="3" fill="#38bdf8"/>`,
+      ssr_acc:   `<rect x="4" y="2" width="8" height="7" fill="#3b82f6"/><rect x="5" y="9" width="6" height="3" fill="#2563eb"/><rect x="6" y="12" width="4" height="2" fill="#1d4ed8"/><rect x="7" y="4" width="2" height="6" fill="#fde047"/><rect x="5" y="6" width="6" height="2" fill="#fde047"/>`,
+      ur_acc:    `<rect x="4" y="2" width="8" height="2" fill="#fde047"/><rect x="4" y="12" width="8" height="2" fill="#fde047"/><rect x="5" y="4" width="6" height="3" fill="#38bdf8"/><rect x="7" y="7" width="2" height="2" fill="#f8fafc"/><rect x="5" y="9" width="6" height="3" fill="#ec4899"/>`,
+
+      // オーラ (5種)
+      r_aura:    `<rect x="3" y="8" width="2" height="2" fill="#7dd3fc"/><rect x="11" y="6" width="2" height="2" fill="#7dd3fc"/><rect x="6" y="3" width="3" height="2" fill="#bae6fd"/><rect x="5" y="11" width="6" height="2" fill="#38bdf8"/>`,
+      sr_aura:   `<rect x="2" y="6" width="2" height="5" fill="#38bdf8"/><rect x="12" y="5" width="2" height="6" fill="#38bdf8"/><rect x="5" y="2" width="6" height="2" fill="#60a5fa"/><rect x="4" y="11" width="8" height="2" fill="#818cf8"/>`,
+      ssr_aura:  `<rect x="2" y="4" width="2" height="8" fill="#a855f7"/><rect x="12" y="4" width="2" height="8" fill="#c084fc"/><rect x="4" y="2" width="8" height="2" fill="#f59e0b"/><rect x="4" y="12" width="8" height="2" fill="#e879f9"/>`,
+      ur_aura:   `<rect x="1" y="5" width="2" height="6" fill="#ec4899"/><rect x="13" y="5" width="2" height="6" fill="#38bdf8"/><rect x="3" y="2" width="10" height="2" fill="#fde047"/><rect x="3" y="12" width="10" height="2" fill="#4ade80"/><rect x="6" y="6" width="4" height="4" fill="#f8fafc"/>`
+    };
+    const body = map[itemId] || `<rect x="4" y="4" width="8" height="8" fill="#94a3b8"/>`;
+    return `<svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+  }
+
+  // 赤丸のキャラクターをドット絵で描画し、装備中の5スロットを実際に着せる
+  function buildEquippedAvatarSVG() {
+    const eq = gachaData.equipped;
+    const auraId = eq["オーラ"];
+    const bodyId = eq["体"];
+    const headId = eq["頭"];
+    const weaponId = eq["武器"];
+    const accId = eq["アクセ"];
+
+    // オーラ（背面）
+    let auraLayer = "";
+    if (auraId === "r_aura") auraLayer = `<rect x="2" y="4" width="20" height="16" fill="#38bdf8" opacity="0.22"/><rect x="4" y="2" width="16" height="2" fill="#7dd3fc" opacity="0.5"/>`;
+    if (auraId === "sr_aura") auraLayer = `<rect x="1" y="3" width="22" height="18" fill="#3b82f6" opacity="0.28"/><rect x="2" y="2" width="2" height="18" fill="#60a5fa"/><rect x="20" y="2" width="2" height="18" fill="#60a5fa"/>`;
+    if (auraId === "ssr_aura") auraLayer = `<rect x="1" y="2" width="22" height="20" fill="#9333ea" opacity="0.32"/><rect x="2" y="1" width="20" height="2" fill="#fbbf24"/><rect x="1" y="4" width="2" height="14" fill="#e879f9"/><rect x="21" y="4" width="2" height="14" fill="#e879f9"/>`;
+    if (auraId === "ur_aura") auraLayer = `<rect x="0" y="1" width="24" height="22" fill="#ec4899" opacity="0.25"/><rect x="1" y="0" width="22" height="2" fill="#fde047"/><rect x="0" y="3" width="2" height="18" fill="#38bdf8"/><rect x="22" y="3" width="2" height="18" fill="#ec4899"/><rect x="2" y="21" width="20" height="2" fill="#4ade80"/>`;
+
+    // 体（服・ローブ）
+    let bodyColor = "#64748b", bodyTrim = "#475569";
+    if (bodyId === "r_body") { bodyColor = "#475569"; bodyTrim = "#cbd5e1"; }
+    if (bodyId === "sr_body") { bodyColor = "#312e81"; bodyTrim = "#818cf8"; }
+    if (bodyId === "ssr_body") { bodyColor = "#1e1b4b"; bodyTrim = "#fbbf24"; }
+    if (bodyId === "ur_body") { bodyColor = "#581c87"; bodyTrim = "#fde047"; }
+
+    // 頭装備
+    let headLayer = `<rect x="8" y="4" width="8" height="2" fill="#78350f"/>`; // デフォルト髪
+    if (headId === "r_head") headLayer = `<rect x="7" y="4" width="10" height="2" fill="#78350f"/><rect x="7" y="6" width="10" height="2" fill="#ef4444"/><rect x="17" y="7" width="2" height="3" fill="#ef4444"/>`;
+    if (headId === "sr_head") headLayer = `<rect x="7" y="4" width="10" height="3" fill="#334155"/><rect x="8" y="6" width="3" height="2" fill="#38bdf8"/><rect x="13" y="6" width="3" height="2" fill="#38bdf8"/>`;
+    if (headId === "ssr_head") headLayer = `<rect x="6" y="3" width="12" height="2" fill="#fbbf24"/><rect x="5" y="5" width="2" height="6" fill="#a855f7"/><rect x="17" y="5" width="2" height="6" fill="#a855f7"/>`;
+    if (headId === "ur_head") headLayer = `<rect x="7" y="2" width="10" height="3" fill="#fbbf24"/><rect x="7" y="0" width="2" height="2" fill="#fde047"/><rect x="11" y="0" width="2" height="2" fill="#fde047"/><rect x="15" y="0" width="2" height="2" fill="#fde047"/><rect x="11" y="2" width="2" height="2" fill="#ec4899"/>`;
+
+    // 武器（右手側）
+    let weaponLayer = "";
+    if (weaponId === "r_weapon") weaponLayer = `<rect x="19" y="10" width="2" height="8" fill="#fcd34d"/><rect x="19" y="8" width="2" height="2" fill="#f472b6"/><rect x="19" y="18" width="2" height="1" fill="#1e293b"/>`;
+    if (weaponId === "sr_weapon") weaponLayer = `<rect x="19" y="8" width="2" height="10" fill="#cbd5e1"/><rect x="19" y="6" width="2" height="2" fill="#38bdf8"/><rect x="18" y="13" width="4" height="1" fill="#64748b"/>`;
+    if (weaponId === "ssr_weapon") weaponLayer = `<rect x="19" y="6" width="2" height="12" fill="#fbbf24"/><rect x="18" y="4" width="4" height="3" fill="#fde047"/><rect x="18" y="13" width="4" height="2" fill="#a855f7"/>`;
+    if (weaponId === "ur_weapon") weaponLayer = `<rect x="19" y="3" width="2" height="15" fill="#38bdf8"/><rect x="18" y="2" width="4" height="3" fill="#f8fafc"/><rect x="17" y="12" width="6" height="2" fill="#fde047"/><rect x="19" y="14" width="2" height="4" fill="#ec4899"/>`;
+
+    // アクセサリ（左手側）
+    let accLayer = "";
+    if (accId === "r_acc") accLayer = `<rect x="2" y="13" width="4" height="4" fill="#e2e8f0"/><rect x="3" y="14" width="2" height="2" fill="#ef4444"/>`;
+    if (accId === "sr_acc") accLayer = `<rect x="3" y="12" width="3" height="6" fill="#38bdf8"/><rect x="4" y="13" width="1" height="4" fill="#bae6fd"/>`;
+    if (accId === "ssr_acc") accLayer = `<rect x="1" y="11" width="5" height="6" fill="#3b82f6"/><rect x="3" y="12" width="1" height="4" fill="#fde047"/><rect x="2" y="13" width="3" height="1" fill="#fde047"/>`;
+    if (accId === "ur_acc") accLayer = `<rect x="2" y="11" width="4" height="1" fill="#fde047"/><rect x="2" y="17" width="4" height="1" fill="#fde047"/><rect x="3" y="12" width="2" height="2" fill="#38bdf8"/><rect x="3" y="15" width="2" height="2" fill="#ec4899"/>`;
+
+    return `
+      <svg viewBox="0 0 24 24" style="width:100%; height:100%; max-width:130px; max-height:130px; shape-rendering:crispEdges;" xmlns="http://www.w3.org/2000/svg">
+        ${auraLayer}
+        <!-- 顔 -->
+        <rect x="8" y="6" width="8" height="6" fill="#fde68a"/>
+        <rect x="9" y="8" width="2" height="2" fill="#0f172a"/>
+        <rect x="13" y="8" width="2" height="2" fill="#0f172a"/>
+        ${headLayer}
+        <!-- 体 -->
+        <rect x="6" y="12" width="12" height="8" fill="${bodyColor}"/>
+        <rect x="11" y="12" width="2" height="8" fill="${bodyTrim}"/>
+        <!-- 腕 -->
+        <rect x="4" y="13" width="2" height="5" fill="${bodyColor}"/>
+        <rect x="18" y="13" width="2" height="5" fill="${bodyColor}"/>
+        <!-- 足 -->
+        <rect x="8" y="20" width="3" height="3" fill="#1e293b"/>
+        <rect x="13" y="20" width="3" height="3" fill="#1e293b"/>
+        ${accLayer}
+        ${weaponLayer}
+      </svg>
+    `;
+  }
+
+  // 2枚目の赤丸のキャラ表示ボックスに自動で差し替える
+  function updateMainAvatar() {
+    // 1. 明示的なIDがあれば優先
+    let target = document.getElementById("avatarBox") || document.getElementById("heroAvatar") || document.getElementById("character");
+    // 2. 見つからない場合は、既存の正方形キャラ枠を自動で探す
+    if (!target) {
+      const candidates = Array.from(document.querySelectorAll("div")).filter(el => {
+        const s = window.getComputedStyle(el);
+        const r = el.getBoundingClientRect();
+        return r.width >= 90 && r.width <= 190 && Math.abs(r.width - r.height) < 30 && s.borderStyle !== "none" && el.id !== "gacha-pixel-wrap";
+      });
+      if (candidates.length > 0) target = candidates[0];
+    }
+    if (target) {
+      target.style.display = "flex";
+      target.style.alignItems = "center";
+      target.style.justifyContent = "center";
+      target.innerHTML = buildEquippedAvatarSVG();
+    }
+  }
 
   const EQUIP_SLOTS = ["武器", "頭", "体", "アクセ", "オーラ"];
   const GACHA_STORAGE_KEY = "study_exp_gacha_v1";
@@ -816,9 +945,7 @@ Lv.${info.lv} (ランク${rank}) ${getTitle(info.lv)}
   function loadGachaData() {
     try {
       const saved = JSON.parse(localStorage.getItem(GACHA_STORAGE_KEY));
-      if (saved && Array.isArray(saved.ownedIds) && typeof saved.equipped === "object") {
-        return saved;
-      }
+      if (saved && Array.isArray(saved.ownedIds) && typeof saved.equipped === "object") return saved;
     } catch (e) {}
     return { ownedIds: [], equipped: {} };
   }
@@ -827,12 +954,10 @@ Lv.${info.lv} (ランク${rank}) ${getTitle(info.lv)}
     localStorage.setItem(GACHA_STORAGE_KEY, JSON.stringify(gachaData));
   }
 
-  // 既存アプリのEXP（state.totalExp）から基礎ステータス（力・知恵・素早さ）を自動算出
   function getBaseStats() {
     const exp = (typeof state !== "undefined" && Number(state.totalExp)) ? Number(state.totalExp) : 0;
-    const lvBonus = Math.floor(exp / 100);
     return {
-      str: 10 + lvBonus,
+      str: 10 + Math.floor(exp / 100),
       int: 10 + Math.floor(exp / 80),
       agi: 10 + Math.floor(exp / 120)
     };
@@ -841,14 +966,8 @@ Lv.${info.lv} (ランク${rank}) ${getTitle(info.lv)}
   function getEquippedTotals() {
     let bonus = 0, str = 0, int = 0, agi = 0;
     for (const slot of EQUIP_SLOTS) {
-      const id = gachaData.equipped[slot];
-      const item = GACHA_ITEMS.find(i => i.id === id);
-      if (item) {
-        bonus += item.bonus || 0;
-        str += item.str || 0;
-        int += item.int || 0;
-        agi += item.agi || 0;
-      }
+      const item = GACHA_ITEMS.find(i => i.id === gachaData.equipped[slot]);
+      if (item) { bonus += item.bonus || 0; str += item.str || 0; int += item.int || 0; agi += item.agi || 0; }
     }
     return { bonus, str, int, agi };
   }
@@ -863,7 +982,7 @@ Lv.${info.lv} (ランク${rank}) ${getTitle(info.lv)}
 
   function pickRarity() {
     const roll = Math.random() * 100;
-    if (roll < 3)  return "UR";
+    if (roll < 3) return "UR";
     if (roll < 13) return "SSR";
     if (roll < 40) return "SR";
     return "R";
@@ -878,23 +997,17 @@ Lv.${info.lv} (ランク${rank}) ${getTitle(info.lv)}
       else if (rarity === "SSR") { rarity = "UR"; promoted = true; }
     }
     const pool = GACHA_ITEMS.filter(item => item.rarity === rarity);
-    const picked = pool[Math.floor(Math.random() * pool.length)];
-    grantAndPlay(picked, promoted);
+    grantAndPlay(pool[Math.floor(Math.random() * pool.length)], promoted);
   }
 
   function testRarity(rarity) {
     const pool = GACHA_ITEMS.filter(item => item.rarity === rarity);
-    const picked = pool[Math.floor(Math.random() * pool.length)];
-    grantAndPlay(picked, false);
+    grantAndPlay(pool[Math.floor(Math.random() * pool.length)], false);
   }
 
   function grantAndPlay(item, promoted) {
-    if (!gachaData.ownedIds.includes(item.id)) {
-      gachaData.ownedIds.push(item.id);
-    }
-    if (!gachaData.equipped[item.slot]) {
-      gachaData.equipped[item.slot] = item.id;
-    }
+    if (!gachaData.ownedIds.includes(item.id)) gachaData.ownedIds.push(item.id);
+    if (!gachaData.equipped[item.slot]) gachaData.equipped[item.slot] = item.id;
     saveGachaData();
     renderGachaUI();
     playGacha(item, promoted);
@@ -932,16 +1045,16 @@ Lv.${info.lv} (ランク${rank}) ${getTitle(info.lv)}
     bonusEl.textContent = `装備ボーナス: EXP +${eq.bonus}%`;
 
     slotsEl.innerHTML = EQUIP_SLOTS.map(slot => {
-      const id = gachaData.equipped[slot];
-      const item = GACHA_ITEMS.find(i => i.id === id);
+      const item = GACHA_ITEMS.find(i => i.id === gachaData.equipped[slot]);
       return `
         <div style="background:#1e293b; border:1px solid #334155; border-radius:10px; padding:8px 10px;">
           <div style="font-size:11px; color:#94a3b8;">${slot}</div>
-          <div style="font-size:13px; font-weight:700; margin-top:2px;">
-            ${item ? `[${item.rarity}] ${item.name}` : "未装備"}
-          </div>
-          <div style="font-size:11px; color:#38bdf8; margin-top:2px;">
-            ${item ? `EXP+${item.bonus}% / ${formatStatText(item)}` : "-"}
+          <div style="display:flex; align-items:center; gap:6px; margin-top:4px;">
+            ${item ? `<div class="inv-icon-box">${getItemPixelSVG(item.id)}</div>` : ""}
+            <div>
+              <div style="font-size:12px; font-weight:700;">${item ? `[${item.rarity}] ${item.name}` : "未装備"}</div>
+              <div style="font-size:10px; color:#38bdf8;">${item ? `EXP+${item.bonus}% / ${formatStatText(item)}` : "-"}</div>
+            </div>
           </div>
         </div>
       `;
@@ -949,38 +1062,40 @@ Lv.${info.lv} (ランク${rank}) ${getTitle(info.lv)}
 
     const tabs = ["すべて", ...EQUIP_SLOTS];
     tabsEl.innerHTML = tabs.map(tab => `
-      <button type="button" onclick="setInvTab('${tab}')" class="inv-tab-btn ${currentInvTab === tab ? "active" : ""}">
-        ${tab}
-      </button>
+      <button type="button" onclick="setInvTab('${tab}')" class="inv-tab-btn ${currentInvTab === tab ? "active" : ""}">${tab}</button>
     `).join("");
 
     const filteredIds = gachaData.ownedIds.filter(id => {
       const item = GACHA_ITEMS.find(i => i.id === id);
-      if (!item) return false;
-      return currentInvTab === "すべて" || item.slot === currentInvTab;
+      return item && (currentInvTab === "すべて" || item.slot === currentInvTab);
     });
 
     if (filteredIds.length === 0) {
       invEl.innerHTML = `<span style="color:#64748b; padding:8px 0;">該当するアイテムはありません</span>`;
-      return;
+    } else {
+      const equippedSet = new Set(Object.values(gachaData.equipped));
+      invEl.innerHTML = filteredIds.map(id => {
+        const item = GACHA_ITEMS.find(i => i.id === id);
+        const isEq = equippedSet.has(item.id);
+        return `
+          <button type="button" onclick="equipItem('${item.id}')" style="display:flex; justify-content:space-between; align-items:center; width:100%; padding:8px 12px; border-radius:10px; border:1px solid ${isEq ? '#10b981' : '#334155'}; background:${isEq ? '#064e3b' : '#1e293b'}; color:#fff; cursor:pointer; text-align:left; gap:10px;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div class="inv-icon-box">${getItemPixelSVG(item.id)}</div>
+              <div>
+                <div style="font-weight:700;">[${item.rarity}] ${item.name} <span style="font-size:11px; color:#94a3b8;">(${item.slot})</span></div>
+                <div style="font-size:11px; color:#38bdf8; margin-top:2px;">EXP+${item.bonus}% / ${formatStatText(item)}</div>
+              </div>
+            </div>
+            <span style="font-size:12px; font-weight:800; color:${isEq ? '#34d399' : '#94a3b8'}; white-space:nowrap;">
+              ${isEq ? "★装備中" : "装備する"}
+            </span>
+          </button>
+        `;
+      }).join("");
     }
 
-    const equippedSet = new Set(Object.values(gachaData.equipped));
-    invEl.innerHTML = filteredIds.map(id => {
-      const item = GACHA_ITEMS.find(i => i.id === id);
-      const isEq = equippedSet.has(item.id);
-      return `
-        <button type="button" onclick="equipItem('${item.id}')" style="display:flex; justify-content:space-between; align-items:center; width:100%; padding:10px 12px; border-radius:10px; border:1px solid ${isEq ? '#10b981' : '#334155'}; background:${isEq ? '#064e3b' : '#1e293b'}; color:#fff; cursor:pointer; text-align:left;">
-          <div>
-            <div style="font-weight:700;">[${item.rarity}] ${item.name} <span style="font-size:11px; color:#94a3b8;">(${item.slot})</span></div>
-            <div style="font-size:11px; color:#38bdf8; margin-top:2px;">EXP+${item.bonus}% / ${formatStatText(item)}</div>
-          </div>
-          <span style="font-size:12px; font-weight:800; color:${isEq ? '#34d399' : '#94a3b8'};">
-            ${isEq ? "★装備中" : "装備する"}
-          </span>
-        </button>
-      `;
-    }).join("");
+    // 赤丸のキャラクターにも装備をリアルタイム反映
+    updateMainAvatar();
   }
 
   function playGacha(item, promoted = false) {
@@ -991,6 +1106,7 @@ Lv.${info.lv} (ランク${rank}) ${getTitle(info.lv)}
     const flash = document.getElementById("gacha-flash");
     const rarityEl = document.getElementById("gacha-rarity");
     const slotEl = document.getElementById("gacha-slot-label");
+    const pixelEl = document.getElementById("gacha-pixel-wrap");
     const nameEl = document.getElementById("gacha-item-name");
     const effectEl = document.getElementById("gacha-item-effect");
     const promoEl = document.getElementById("gacha-promo-badge");
@@ -1001,18 +1117,17 @@ Lv.${info.lv} (ランク${rank}) ${getTitle(info.lv)}
     promoEl.classList.toggle("hidden", !promoted);
 
     const prevMap = { ur: "ssr", ssr: "sr", sr: "r", r: "r" };
-    const initialOrb = promoted ? prevMap[r] : r;
-    orb.className = "gacha-orb " + initialOrb;
+    orb.className = "gacha-orb " + (promoted ? prevMap[r] : r);
     orb.style.display = "block";
     void orb.offsetWidth;
 
     card.className = "gacha-card hidden " + r;
     rarityEl.textContent = item.rarity;
     slotEl.textContent = `スロット：${item.slot}`;
+    pixelEl.innerHTML = getItemPixelSVG(item.id);
     nameEl.textContent = item.name;
     effectEl.textContent = `EXP +${item.bonus}% / ${formatStatText(item)}`;
 
-    const waitMs = r === "ur" ? 1000 : 850;
     setTimeout(() => {
       orb.style.display = "none";
       flash.classList.remove("flash-active");
@@ -1027,7 +1142,7 @@ Lv.${info.lv} (ランク${rank}) ${getTitle(info.lv)}
         setTimeout(() => overlay.classList.remove("shake"), 400);
       }
       card.classList.remove("hidden");
-    }, waitMs);
+    }, r === "ur" ? 1000 : 850);
   }
 
   document.getElementById("gacha-equip-now").addEventListener("click", () => {
