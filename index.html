@@ -1115,6 +1115,7 @@ Lv.${info.lv} (ランク${rank}) ${getTitle(info.lv)}
 
     // 1. 既知のID・クラスを優先
     let box =
+      document.getElementById("sprite")?.parentElement ||
       document.getElementById("avatarBox") ||
       document.getElementById("heroAvatar") ||
       document.querySelector("[data-avatar]") ||
