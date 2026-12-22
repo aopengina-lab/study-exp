@@ -500,7 +500,7 @@
     }
 
     function drawSprite(lv, gearCount) {
-      if (typeof forceRenderAvatar === "function") { forceRenderAvatar(); return; }
+      if (typeof forceRenderAvatar === "function") { forceRenderAvatar(document.getElementById("sprite"); return; }
       const canvas = document.getElementById("sprite");
       const ctx = canvas.getContext("2d");
       ctx.clearRect(0, 0, 16, 16);
