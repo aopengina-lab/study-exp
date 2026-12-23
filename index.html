@@ -850,69 +850,82 @@ Lv.${info.lv} (ランク${rank}) ${getTitle(info.lv)}
 
   // 赤丸のキャラクターをドット絵で描画し、装備中の5スロットを実際に着せる
   function buildEquippedAvatarSVG() {
-    const eq = gachaData.equipped;
-    const auraId = eq["オーラ"];
-    const bodyId = eq["体"];
-    const headId = eq["頭"];
-    const weaponId = eq["武器"];
-    const accId = eq["アクセ"];
+function buildEquippedAvatarSVG() {
+  const eq = (typeof gachaData !== "undefined" && gachaData.equipped) ? gachaData.equipped : {};
+  const auraId = eq["オーラ"];
+  const bodyId = eq["体"];
+  const headId = eq["頭"];
+  const weaponId = eq["武器"];
+  const accId = eq["アクセ"];
 
-    // オーラ（背面）
-    let auraLayer = "";
-    if (auraId === "r_aura") auraLayer = `<rect x="2" y="4" width="20" height="16" fill="#38bdf8" opacity="0.22"/><rect x="4" y="2" width="16" height="2" fill="#7dd3fc" opacity="0.5"/>`;
-    if (auraId === "sr_aura") auraLayer = `<rect x="1" y="3" width="22" height="18" fill="#3b82f6" opacity="0.28"/><rect x="2" y="2" width="2" height="18" fill="#60a5fa"/><rect x="20" y="2" width="2" height="18" fill="#60a5fa"/>`;
-    if (auraId === "ssr_aura") auraLayer = `<rect x="1" y="2" width="22" height="20" fill="#9333ea" opacity="0.32"/><rect x="2" y="1" width="20" height="2" fill="#fbbf24"/><rect x="1" y="4" width="2" height="14" fill="#e879f9"/><rect x="21" y="4" width="2" height="14" fill="#e879f9"/>`;
-    if (auraId === "ur_aura") auraLayer = `<rect x="0" y="1" width="24" height="22" fill="#ec4899" opacity="0.25"/><rect x="1" y="0" width="22" height="2" fill="#fde047"/><rect x="0" y="3" width="2" height="18" fill="#38bdf8"/><rect x="22" y="3" width="2" height="18" fill="#ec4899"/><rect x="2" y="21" width="20" height="2" fill="#4ade80"/>`;
+  // 各アイテムのドット絵SVGを安全に取得する（既存の getItemPixelSVG をそのまま活用）
+  const getPixel = (id) => {
+    if (!id || typeof getItemPixelSVG !== "function") return "";
+    return getItemPixelSVG(id);
+  };
 
-    // 体（服・ローブ）
-    let bodyColor = "#64748b", bodyTrim = "#475569";
-    if (bodyId === "r_body") { bodyColor = "#475569"; bodyTrim = "#cbd5e1"; }
-    if (bodyId === "sr_body") { bodyColor = "#312e81"; bodyTrim = "#818cf8"; }
-    if (bodyId === "ssr_body") { bodyColor = "#1e1b4b"; bodyTrim = "#fbbf24"; }
-    if (bodyId === "ur_body") { bodyColor = "#581c87"; bodyTrim = "#fde047"; }
+  // オーラの色（装備中のオーラに合わせて光の色が変わる）
+  let auraColor = "#38bdf8";
+  if (auraId === "sr_aura") auraColor = "#3b82f6";
+  if (auraId === "ssr_aura") auraColor = "#9333ea";
+  if (auraId === "ur_aura") auraColor = "#ec4899";
 
-    // 頭装備
-    let headLayer = `<rect x="8" y="4" width="8" height="2" fill="#78350f"/>`; // デフォルト髪
-    if (headId === "r_head") headLayer = `<rect x="7" y="4" width="10" height="2" fill="#78350f"/><rect x="7" y="6" width="10" height="2" fill="#ef4444"/><rect x="17" y="7" width="2" height="3" fill="#ef4444"/>`;
-    if (headId === "sr_head") headLayer = `<rect x="7" y="4" width="10" height="3" fill="#334155"/><rect x="8" y="6" width="3" height="2" fill="#38bdf8"/><rect x="13" y="6" width="3" height="2" fill="#38bdf8"/>`;
-    if (headId === "ssr_head") headLayer = `<rect x="6" y="3" width="12" height="2" fill="#fbbf24"/><rect x="5" y="5" width="2" height="6" fill="#a855f7"/><rect x="17" y="5" width="2" height="6" fill="#a855f7"/>`;
-    if (headId === "ur_head") headLayer = `<rect x="7" y="2" width="10" height="3" fill="#fbbf24"/><rect x="7" y="0" width="2" height="2" fill="#fde047"/><rect x="11" y="0" width="2" height="2" fill="#fde047"/><rect x="15" y="0" width="2" height="2" fill="#fde047"/><rect x="11" y="2" width="2" height="2" fill="#ec4899"/>`;
+  return `
+  <svg id="equipped-pixel-avatar" viewBox="0 0 120 140" width="180" height="180" xmlns="http://www.w3.org/2000/svg" style="display:block; margin:0 auto;">
+    <defs>
+      <radialGradient id="heroGlow" cx="50%" cy="48%" r="50%">
+        <stop offset="0%" stop-color="${auraColor}" stop-opacity="${auraId ? "0.45" : "0.22"}"/>
+        <stop offset="100%" stop-color="#0f172a" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="suitGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#334155"/>
+        <stop offset="50%" stop-color="#1e293b"/>
+        <stop offset="100%" stop-color="#0f172a"/>
+      </linearGradient>
+      <linearGradient id="accentGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="${auraColor}"/>
+        <stop offset="100%" stop-color="#6366f1"/>
+      </linearGradient>
+    </defs>
 
-    // 武器（右手側）
-    let weaponLayer = "";
-    if (weaponId === "r_weapon") weaponLayer = `<rect x="19" y="10" width="2" height="8" fill="#fcd34d"/><rect x="19" y="8" width="2" height="2" fill="#f472b6"/><rect x="19" y="18" width="2" height="1" fill="#1e293b"/>`;
-    if (weaponId === "sr_weapon") weaponLayer = `<rect x="19" y="8" width="2" height="10" fill="#cbd5e1"/><rect x="19" y="6" width="2" height="2" fill="#38bdf8"/><rect x="18" y="13" width="4" height="1" fill="#64748b"/>`;
-    if (weaponId === "ssr_weapon") weaponLayer = `<rect x="19" y="6" width="2" height="12" fill="#fbbf24"/><rect x="18" y="4" width="4" height="3" fill="#fde047"/><rect x="18" y="13" width="4" height="2" fill="#a855f7"/>`;
-    if (weaponId === "ur_weapon") weaponLayer = `<rect x="19" y="3" width="2" height="15" fill="#38bdf8"/><rect x="18" y="2" width="4" height="3" fill="#f8fafc"/><rect x="17" y="12" width="6" height="2" fill="#fde047"/><rect x="19" y="14" width="2" height="4" fill="#ec4899"/>`;
+    <!-- 背景オーラ＆足元の影 -->
+    <circle cx="60" cy="70" r="54" fill="url(#heroGlow)" />
+    <ellipse cx="60" cy="126" rx="28" ry="6" fill="#020617" opacity="0.65" />
 
-    // アクセサリ（左手側）
-    let accLayer = "";
-    if (accId === "r_acc") accLayer = `<rect x="2" y="13" width="4" height="4" fill="#e2e8f0"/><rect x="3" y="14" width="2" height="2" fill="#ef4444"/>`;
-    if (accId === "sr_acc") accLayer = `<rect x="3" y="12" width="3" height="6" fill="#38bdf8"/><rect x="4" y="13" width="1" height="4" fill="#bae6fd"/>`;
-    if (accId === "ssr_acc") accLayer = `<rect x="1" y="11" width="5" height="6" fill="#3b82f6"/><rect x="3" y="12" width="1" height="4" fill="#fde047"/><rect x="2" y="13" width="3" height="1" fill="#fde047"/>`;
-    if (accId === "ur_acc") accLayer = `<rect x="2" y="11" width="4" height="1" fill="#fde047"/><rect x="2" y="17" width="4" height="1" fill="#fde047"/><rect x="3" y="12" width="2" height="2" fill="#38bdf8"/><rect x="3" y="15" width="2" height="2" fill="#ec4899"/>`;
+    <!-- 【オーラ】背面に表示（ドット絵のまま） -->
+    ${auraId ? `<g transform="translate(8, 12) scale(0.88)" style="image-rendering:pixelated; opacity:0.85;">${getPixel(auraId)}</g>` : ""}
 
-    return `
-      <svg viewBox="0 0 24 24" style="width:100%; height:100%; max-width:130px; max-height:130px; shape-rendering:crispEdges;" xmlns="http://www.w3.org/2000/svg">
-        ${auraLayer}
-        <!-- 顔 -->
-        <rect x="8" y="6" width="8" height="6" fill="#fde68a"/>
-        <rect x="9" y="8" width="2" height="2" fill="#0f172a"/>
-        <rect x="13" y="8" width="2" height="2" fill="#0f172a"/>
-        ${headLayer}
-        <!-- 体 -->
-        <rect x="6" y="12" width="12" height="8" fill="${bodyColor}"/>
-        <rect x="11" y="12" width="2" height="8" fill="${bodyTrim}"/>
-        <!-- 腕 -->
-        <rect x="4" y="13" width="2" height="5" fill="${bodyColor}"/>
-        <rect x="18" y="13" width="2" height="5" fill="${bodyColor}"/>
-        <!-- 足 -->
-        <rect x="8" y="20" width="3" height="3" fill="#1e293b"/>
-        <rect x="13" y="20" width="3" height="3" fill="#1e293b"/>
-        ${accLayer}
-        ${weaponLayer}
-      </svg>
-    `;
+    <!-- 滑らかなベクター素体キャラ -->
+    <g id="vector-hero-body">
+      <!-- マント -->
+      <path d="M40 58 Q30 92 26 118 L48 110 L60 120 L72 110 L94 118 Q90 92 80 58 Z" fill="#0f172a" stroke="${auraColor}" stroke-width="1.2" opacity="0.9"/>
+      <!-- 脚・ブーツ -->
+      <path d="M46 92 L43 122 L53 124 L56 96 Z" fill="#1e293b" stroke="#475569" stroke-width="1"/>
+      <path d="M74 92 L77 122 L67 124 L64 96 Z" fill="#1e293b" stroke="#475569" stroke-width="1"/>
+      <!-- 胴体 -->
+      <path d="M41 56 L79 56 L74 95 L46 95 Z" fill="url(#suitGrad)" stroke="#64748b" stroke-width="1.2"/>
+      <!-- 胸元の発光コアライン -->
+      <path d="M52 60 L60 72 L68 60" fill="none" stroke="url(#accentGrad)" stroke-width="2.2" stroke-linecap="round"/>
+      <circle cx="60" cy="76" r="3.5" fill="${auraColor}"/>
+      <!-- 腕 -->
+      <path d="M41 58 L27 84 L35 88 L46 68 Z" fill="#1e293b" stroke="#475569" stroke-width="1"/>
+      <path d="M79 58 L95 80 L87 86 L74 68 Z" fill="#1e293b" stroke="#475569" stroke-width="1"/>
+      <!-- 頭部 -->
+      <path d="M46 34 Q46 22 60 22 Q74 22 74 34 Q74 49 60 54 Q46 49 46 34 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+      <!-- 髪 -->
+      <path d="M44 35 Q44 18 60 18 Q77 18 77 35 L73 29 L67 34 L60 26 L53 33 L47 28 Z" fill="#0f172a"/>
+      <!-- 光る瞳 -->
+      <path d="M51 37 L57 38 L52 40 Z" fill="${auraColor}"/>
+      <path d="M69 37 L63 38 L68 40 Z" fill="${auraColor}"/>
+    </g>
+
+    <!-- 装備アイテム（ドット絵のまま上に重ねる） -->
+    ${bodyId ? `<g transform="translate(39, 54) scale(0.45)" style="image-rendering:pixelated;">${getPixel(bodyId)}</g>` : ""}
+    ${headId ? `<g transform="translate(42, 8) scale(0.38)" style="image-rendering:pixelated;">${getPixel(headId)}</g>` : ""}
+    ${weaponId ? `<g transform="translate(74, 46) rotate(-15) scale(0.42)" style="image-rendering:pixelated;">${getPixel(weaponId)}</g>` : ""}
+    ${accId ? `<g transform="translate(12, 42) scale(0.35)" style="image-rendering:pixelated;">${getPixel(accId)}</g>` : ""}
+  </svg>`;
+}
   }
 
   // 2枚目の赤丸のキャラ表示ボックスに自動で差し替える
