@@ -1109,7 +1109,7 @@ Lv.${info.lv} (ランク${rank}) ${getTitle(info.lv)}
     }
   });
     // 左上のキャラ枠を強制的に見つけて、装備中アイテムを着せたドット絵に差し替える
-  function forceRenderAvatar(buildEquippedAvatarSVG) {
+  function forceRenderAvatar() {
     const svg = typeof buildEquippedAvatarSVG === "function" ? buildEquippedAvatarSVG() : "";
     if (!svg) return;
 
